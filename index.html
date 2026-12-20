@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سَكينة | مساحة للتعافي وفك التعلق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="top-bar">
+    <div class="container top-bar-inner">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">سَكينة</h1>
+          <p class="brand-sub">مساحة هادئة للتعافي وفك التعلق</p>
+        </div>
+      </div>
+
+      <button id="openEmergencyBtn" class="btn-emergency" type="button" aria-label="زر الطوارئ لا تتصل">
+        <span class="pulse-ring" aria-hidden="true"></span>
+        <span>لا تتصل / طوارئ</span>
+      </button>
+    </div>
+
+    <nav class="quick-nav container" aria-label="التنقل السريع">
+      <a href="#counter-section" class="nav-pill">عداد التعافي</a>
+      <a href="#vent-section" class="nav-pill">رسائل لن تُرسل</a>
+      <a href="#tasks-section" class="nav-pill">تشتيت وإنجاز</a>
+      <a href="#quiz-section" class="nav-pill">مقياس التعلق</a>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- مقدمة أدبية هادئة -->
+    <section class="intro-quote" aria-label="رسالة اليوم">
+      <p id="dailyQuote" class="quote-text">«أنت لا تفقد شخصاً حين تبتعد، أنت تستعيد نفسك التي تبعثرت في انتظاره.»</p>
+    </section>
+
+    <!-- 1. عداد أيام التعافي -->
+    <section id="counter-section" class="card counter-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">الخطوة الأولى</span>
+          <h2>عداد أيام التعافي</h2>
+        </div>
+        <span id="streakBadge" class="status-badge">مستعد للبداية</span>
+      </div>
+
+      <div id="counterNotStarted" class="counter-empty">
+        <p class="muted-text">
+          البداية لا تحتاج إلى قوة خارقة، فقط قرار صادق بالتوقف عن إيذاء نفسك بالتواصل أو المراقبة.
+        </p>
+        <button id="startJourneyBtn" class="btn btn-primary btn-lg" type="button">
+          ابدأ رحلة التعافي الآن
+        </button>
+      </div>
+
+      <div id="counterActive" class="counter-active hidden">
+        <div class="timer-grid" aria-live="polite">
+          <div class="timer-box">
+            <span id="daysVal" class="timer-num">0</span>
+            <span class="timer-label">يوم</span>
+          </div>
+          <div class="timer-box">
+            <span id="hoursVal" class="timer-num">00</span>
+            <span class="timer-label">ساعة</span>
+          </div>
+          <div class="timer-box">
+            <span id="minutesVal" class="timer-num">00</span>
+            <span class="timer-label">دقيقة</span>
+          </div>
+          <div class="timer-box">
+            <span id="secondsVal" class="timer-num">00</span>
+            <span class="timer-label">ثانية</span>
+          </div>
+        </div>
+
+        <p id="counterMeta" class="counter-meta"></p>
+
+        <div class="counter-actions">
+          <button id="relapseBtn" class="btn btn-subtle-danger" type="button">
+            انتكاسة / تواصلت
+          </button>
+        </div>
+      </div>
+
+      <!-- رسالة دعم بعد الانتكاسة -->
+      <div id="relapseSupportBanner" class="support-banner hidden" role="status">
+        <p id="relapseSupportText"></p>
+        <button id="dismissSupportBtn" class="icon-close" type="button" aria-label="إغلاق الرسالة">×</button>
+      </div>
+    </section>
+
+    <!-- 2. مساحة التفريغ (رسائل لن تُرسل) -->
+    <section id="vent-section" class="card vent-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">تفريغ آمن</span>
+          <h2>رسائل لن تُرسل</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        اكتب كل ما يثقل صدرك، العتاب، الشوق، أو الغضب. أفرغه هنا بدلاً من إرساله، ثم حرّره ليتلاشى بهدوء أو احفظه لنفسك فقط.
+      </p>
+
+      <div class="vent-stage" id="ventStage">
+        <textarea
+          id="ventInput"
+          class="vent-textarea"
+          rows="5"
+          placeholder="اكتب هنا ما تود قوله لهم... لن يقرأه أحد سواك."
+        ></textarea>
+        <div id="evaporateOverlay" class="evaporate-overlay hidden" aria-hidden="true"></div>
+      </div>
+
+      <div class="vent-actions">
+        <button id="releaseBtn" class="btn btn-gold" type="button">
+          تحرير وتبخير الرسالة
+        </button>
+        <button id="savePrivateBtn" class="btn btn-secondary" type="button">
+          حفظ في سجلي الخاص
+        </button>
+      </div>
+
+      <p id="ventFeedback" class="feedback-line" aria-live="polite"></p>
+
+      <div class="private-log-wrapper">
+        <button id="toggleLogBtn" class="text-toggle" type="button" aria-expanded="false">
+          <span>السجل الخاص</span>
+          <span id="logCount" class="count-pill">0</span>
+        </button>
+        <div id="privateLogList" class="private-log-list hidden"></div>
+      </div>
+    </section>
+
+    <!-- 3. قائمة التشتيت والإنجاز اليومي -->
+    <section id="tasks-section" class="card tasks-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">استعادة اليوم</span>
+          <h2>قائمة التشتيت والإنجاز اليومي</h2>
+        </div>
+        <span id="tasksProgressText" class="progress-text">0 / 0</span>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="tasksProgressBar" class="progress-fill"></div>
+      </div>
+
+      <ul id="tasksList" class="tasks-list"></ul>
+
+      <form id="addTaskForm" class="add-task-form">
+        <input
+          id="newTaskInput"
+          type="text"
+          class="text-input"
+          placeholder="أضف مهمة صغيرة تشغلك وتنعشك..."
+          maxlength="80"
+          autocomplete="off"
+        />
+        <button class="btn btn-secondary" type="submit">إضافة</button>
+      </form>
+
+      <div class="tasks-footer">
+        <button id="resetTasksBtn" class="btn-link" type="button">تصفير إنجازات اليوم</button>
+      </div>
+    </section>
+
+    <!-- 4. اختبار مقياس التعلق -->
+    <section id="quiz-section" class="card quiz-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">وعي بالذات</span>
+          <h2>مقياس التعلق العاطفي</h2>
+        </div>
+      </div>
+      <p class="section-desc">
+        5 أسئلة سريعة تساعدك على فهم المرحلة التي تمر بها الآن، وتمنحك نصيحة عملية تناسب حالتك.
+      </p>
+
+      <div id="quizStartView" class="quiz-start">
+        <button id="startQuizBtn" class="btn btn-primary" type="button">ابدأ المقياس (دقيقة واحدة)</button>
+      </div>
+
+      <div id="quizQuestionView" class="quiz-question-view hidden">
+        <div class="quiz-progress-row">
+          <span id="quizStepLabel" class="muted-text">السؤال 1 من 5</span>
+        </div>
+        <h3 id="quizQuestionText" class="quiz-question-text"></h3>
+        <div id="quizOptions" class="quiz-options"></div>
+      </div>
+
+      <div id="quizResultView" class="quiz-result hidden">
+        <div class="result-badge" id="resultStageBadge"></div>
+        <h3 id="resultStageTitle" class="result-title"></h3>
+        <p id="resultAdvice" class="result-advice"></p>
+        <div class="result-actions">
+          <button id="retakeQuizBtn" class="btn btn-secondary" type="button">إعادة الاختبار</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <p>كل بياناتك محفوظة محلياً على جهازك فقط ولا تُرسل لأي خادم. خذ وقتك.. التعافي ليس سباقاً.</p>
+  </footer>
+
+  <!-- نافذة الطوارئ (لا تتصل / لا ترسل) -->
+  <div id="emergencyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="emergencyTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="emergencyTitle">توقّف لحظة.. لا ترسل شيئاً الآن</h2>
+        <button id="closeEmergencyBtn" class="icon-close" type="button" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="emergency-alert">
+          <p id="emergencyMessage">
+            هذه لحظة اشتياق عابرة وليست قراراً حقيقياً. امنح نفسك دقيقتين فقط قبل أي تصرف قد تندم عليه بعد ساعة.
+          </p>
+          <button id="nextEmergencyMsgBtn" class="btn-link" type="button">رسالة أخرى</button>
+        </div>
+
+        <!-- تمرين التنفس -->
+        <div class="breathing-box">
+          <div class="breath-visual">
+            <div id="breathCircle" class="breath-circle">
+              <span id="breathPhase">استعد</span>
+              <span id="breathTimer" class="breath-timer">4</span>
+            </div>
+          </div>
+          <p class="breath-hint">تنفس مع الدائرة: شهيق 4 ثوانٍ • حبس 4 ثوانٍ • زفير 6 ثوانٍ</p>
+          <button id="toggleBreathBtn" class="btn btn-secondary btn-sm" type="button">إيقاف التمرين</button>
+        </div>
+
+        <!-- تذكير بأسباب البعد -->
+        <div class="reasons-box">
+          <h3>تذكّر لماذا ابتعدت:</h3>
+          <ul id="reasonsList" class="reasons-list"></ul>
+          <form id="addReasonForm" class="add-reason-form">
+            <input
+              id="newReasonInput"
+              type="text"
+              class="text-input"
+              placeholder="أضف سبباً شخصياً لتذكّر نفسك به..."
+              maxlength="100"
+              autocomplete="off"
+            />
+            <button class="btn btn-secondary btn-sm" type="submit">حفظ</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="calmNowBtn" class="btn btn-primary btn-full" type="button">
+          أنا أهدأ الآن — لن أتواصل
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة تأكيد الانتكاسة بلطف -->
+  <div id="relapseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="relapseTitle">
+    <div class="modal-sheet modal-sm">
+      <div class="modal-header">
+        <h2 id="relapseTitle">لا بأس.. هذا جزء من الطريق</h2>
+        <button id="closeRelapseModalBtn" class="icon-close" type="button" aria-label="إغلاق">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted-text">
+          التعثر لا يمحو الوعي الذي وصلت إليه، ولا يعني أنك عدت لنقطة الصفر كإنسان. هل تريد إعادة تصفير العداد لنبدأ صفحة جديدة من هذه اللحظة؟
+        </p>
+      </div>
+      <div class="modal-footer modal-footer-row">
+        <button id="confirmRelapseBtn" class="btn btn-subtle-danger" type="button">نعم، ابدأ من جديد</button>
+        <button id="cancelRelapseBtn" class="btn btn-secondary" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
