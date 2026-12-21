@@ -10,8 +10,72 @@ const STORAGE_KEYS = {
   reasons: "sakina_distance_reasons",
   quizResult: "sakina_quiz_result",
   notifSettings: "sakina_notif_settings",
-  lastCelebratedDay: "sakina_last_celebrated_day"
+  lastCelebratedDay: "sakina_last_celebrated_day",
+  quranSurahsCache: "sakina_quran_surahs_v1",
+  quranBookmark: "sakina_quran_bookmark",
+  quranFontSize: "sakina_quran_font_size",
+  quranReciter: "sakina_quran_reciter"
 };
+
+const QURAN_RECITERS = {
+  basit: {
+    name: "الشيخ عبد الباسط عبد الصمد (مجوّد)",
+    baseUrl: "https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/"
+  },
+  minshawi: {
+    name: "الشيخ محمد صديق المنشاوي (مجوّد)",
+    baseUrl: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/"
+  },
+  husary: {
+    name: "الشيخ محمود خليل الحصري (مجوّد)",
+    baseUrl: "https://server13.mp3quran.net/husr/Almusshaf-Al-Mojawwad/"
+  },
+  mustafa: {
+    name: "الشيخ مصطفى إسماعيل (مجوّد)",
+    baseUrl: "https://server8.mp3quran.net/mustafa/Almusshaf-Al-Mojawwad/"
+  },
+  maher: {
+    name: "الشيخ ماهر المعيقلي (مرتل هادئ)",
+    baseUrl: "https://server12.mp3quran.net/maher/"
+  },
+  yasser: {
+    name: "الشيخ ياسر الدوسري (مرتل هادئ)",
+    baseUrl: "https://server11.mp3quran.net/yasser/"
+  }
+};
+
+const CALM_VERSES = [
+  {
+    text: "«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ»",
+    ref: "سورة الرعد • آية 28",
+    audio: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/013028.mp3"
+  },
+  {
+    text: "«وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ ۖ وَعَسَىٰ أَن تُحِبُّوا شَيْئًا وَهُوَ شَرٌّ لَّكُمْ ۗ وَاللَّهُ يَعْلَمُ وَأَنتُمْ لَا تَعْلَمُونَ»",
+    ref: "سورة البقرة • آية 216",
+    audio: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/002216.mp3"
+  },
+  {
+    text: "«فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا»",
+    ref: "سورة الشرح • آية 5-6",
+    audio: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/094005.mp3"
+  },
+  {
+    text: "«وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰ»",
+    ref: "سورة الضحى • آية 5",
+    audio: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/093005.mp3"
+  },
+  {
+    text: "«لَا تَدْرِي لَعَلَّ اللَّهَ يُحْدِثُ بَعْدَ ذَٰلِكَ أَمْرًا»",
+    ref: "سورة الطلاق • آية 1",
+    audio: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/065001.mp3"
+  },
+  {
+    text: "«قُلْ إِن يَعْلَمِ اللَّهُ فِي قُلُوبِكُمْ خَيْرًا يُؤْتِكُمْ خَيْرًا مِّمَّا أُخِذَ مِنكُمْ»",
+    ref: "سورة الأنفال • آية 70",
+    audio: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/008070.mp3"
+  }
+];
 
 const DEFAULT_NOTIF_SETTINGS = {
   enabled: false,
@@ -923,6 +987,422 @@ function initNotifications() {
   syncUI();
 }
 
+// =========================================
+// 7. المصحف الصوتي والقرآن الكريم
+// =========================================
+let allSurahs = [];
+let currentSurahFilter = "all";
+let activeReaderSurah = null;
+let playingSurahNumber = null;
+let isAudioRepeat = false;
+let currentCalmVerseIdx = 0;
+
+function normalizeArabic(str) {
+  return String(str || "")
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .trim()
+    .toLowerCase();
+}
+
+function formatAudioTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "00:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function initQuran() {
+  const reciterSelect = document.getElementById("reciterSelect");
+  const savedReciter = localStorage.getItem(STORAGE_KEYS.quranReciter);
+  if (savedReciter && QURAN_RECITERS[savedReciter]) {
+    reciterSelect.value = savedReciter;
+  }
+
+  reciterSelect.addEventListener("change", () => {
+    localStorage.setItem(STORAGE_KEYS.quranReciter, reciterSelect.value);
+    if (playingSurahNumber) {
+      playSurahAudio(playingSurahNumber);
+    }
+  });
+
+  // آية لطمأنينة القلب
+  const calmBtn = document.getElementById("calmVerseBtn");
+  const calmBox = document.getElementById("calmVerseBox");
+  const nextCalmBtn = document.getElementById("nextCalmVerseBtn");
+  const playCalmBtn = document.getElementById("playCalmVerseBtn");
+
+  const showCalmVerse = () => {
+    const v = CALM_VERSES[currentCalmVerseIdx];
+    document.getElementById("calmVerseText").textContent = v.text;
+    document.getElementById("calmVerseRef").textContent = v.ref;
+    calmBox.classList.remove("hidden");
+  };
+
+  calmBtn.addEventListener("click", () => {
+    currentCalmVerseIdx = Math.floor(Math.random() * CALM_VERSES.length);
+    showCalmVerse();
+  });
+
+  nextCalmBtn.addEventListener("click", () => {
+    currentCalmVerseIdx = (currentCalmVerseIdx + 1) % CALM_VERSES.length;
+    showCalmVerse();
+  });
+
+  playCalmBtn.addEventListener("click", () => {
+    const v = CALM_VERSES[currentCalmVerseIdx];
+    playDirectAudio(v.audio, v.ref, "الشيخ محمد صديق المنشاوي (مجوّد)");
+  });
+
+  // البحث والتصفية
+  const searchInput = document.getElementById("surahSearchInput");
+  searchInput.addEventListener("input", renderSurahGrid);
+
+  document.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      currentSurahFilter = pill.dataset.filter;
+      renderSurahGrid();
+    });
+  });
+
+  // أدوات القارئ
+  document.getElementById("backToSurahsBtn").addEventListener("click", () => {
+    document.getElementById("surahReaderView").classList.add("hidden");
+    document.getElementById("surahListView").classList.remove("hidden");
+  });
+
+  document.getElementById("playCurrentSurahBtn").addEventListener("click", () => {
+    if (activeReaderSurah) {
+      playSurahAudio(activeReaderSurah.number);
+    }
+  });
+
+  // التحكم بحجم الخط
+  const ayahsContainer = document.getElementById("ayahsContainer");
+  let fontSize = Number(localStorage.getItem(STORAGE_KEYS.quranFontSize) || 1.55);
+  const applyFontSize = () => {
+    ayahsContainer.style.fontSize = `${fontSize}rem`;
+    localStorage.setItem(STORAGE_KEYS.quranFontSize, String(fontSize));
+  };
+  applyFontSize();
+
+  document.getElementById("fontIncreaseBtn").addEventListener("click", () => {
+    fontSize = Math.min(2.4, +(fontSize + 0.15).toFixed(2));
+    applyFontSize();
+  });
+
+  document.getElementById("fontDecreaseBtn").addEventListener("click", () => {
+    fontSize = Math.max(1.1, +(fontSize - 0.15).toFixed(2));
+    applyFontSize();
+  });
+
+  // إكمال القراءة من العلامة المرجعية
+  document.getElementById("resumeBookmarkBtn").addEventListener("click", () => {
+    const bm = loadJSON(STORAGE_KEYS.quranBookmark, null);
+    if (bm) {
+      openSurahReader(bm.surahNumber, bm.ayahNumber);
+    }
+  });
+
+  initAudioPlayer();
+  renderBookmarkBar();
+  loadSurahsList();
+}
+
+function renderBookmarkBar() {
+  const bm = loadJSON(STORAGE_KEYS.quranBookmark, null);
+  const bar = document.getElementById("quranBookmarkBar");
+  const text = document.getElementById("bookmarkText");
+  if (!bm) {
+    bar.classList.add("hidden");
+    return;
+  }
+  text.textContent = `موضع القراءة المحفوظ: ${bm.surahName} — آية ${bm.ayahNumber}`;
+  bar.classList.remove("hidden");
+}
+
+async function loadSurahsList() {
+  const statusEl = document.getElementById("surahListStatus");
+  const cached = loadJSON(STORAGE_KEYS.quranSurahsCache, null);
+  if (cached && cached.length === 114) {
+    allSurahs = cached;
+    statusEl.classList.add("hidden");
+    renderSurahGrid();
+    return;
+  }
+
+  try {
+    const res = await fetch("https://api.alquran.cloud/v1/surah");
+    const json = await res.json();
+    if (json && json.data && json.data.length === 114) {
+      allSurahs = json.data;
+      saveJSON(STORAGE_KEYS.quranSurahsCache, allSurahs);
+      statusEl.classList.add("hidden");
+      renderSurahGrid();
+    } else {
+      statusEl.textContent = "تعذر تحميل فهرس السور. تأكد من اتصالك بالإنترنت.";
+    }
+  } catch {
+    statusEl.textContent = "تعذر الاتصال بخادم القرآن الكريم. حاول مجدداً لاحقاً.";
+  }
+}
+
+function renderSurahGrid() {
+  const grid = document.getElementById("surahGrid");
+  const query = normalizeArabic(document.getElementById("surahSearchInput").value);
+  grid.innerHTML = "";
+
+  const filtered = allSurahs.filter((s) => {
+    if (currentSurahFilter !== "all" && s.revelationType !== currentSurahFilter) {
+      return false;
+    }
+    if (!query) return true;
+    const normName = normalizeArabic(s.name);
+    const normEng = (s.englishName || "").toLowerCase();
+    return normName.includes(query) || normEng.includes(query) || String(s.number) === query;
+  });
+
+  if (filtered.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "muted-text quran-status";
+    empty.textContent = "لا توجد سورة مطابقة لبحثك.";
+    grid.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach((surah) => {
+    const item = document.createElement("div");
+    item.className = "surah-item";
+
+    const main = document.createElement("div");
+    main.className = "surah-item-main";
+
+    const numBadge = document.createElement("span");
+    numBadge.className = "surah-num-badge";
+    numBadge.textContent = surah.number;
+
+    const info = document.createElement("div");
+    const nameEl = document.createElement("div");
+    nameEl.className = "surah-item-name";
+    nameEl.textContent = surah.name;
+
+    const metaEl = document.createElement("div");
+    metaEl.className = "surah-item-meta";
+    const typeAr = surah.revelationType === "Meccan" ? "مكية" : "مدنية";
+    metaEl.textContent = `${typeAr} • ${surah.numberOfAyahs} آية`;
+
+    info.append(nameEl, metaEl);
+    main.append(numBadge, info);
+
+    const playBtn = document.createElement("button");
+    playBtn.className = "surah-play-mini";
+    playBtn.type = "button";
+    playBtn.setAttribute("aria-label", `استماع إلى ${surah.name}`);
+    playBtn.textContent = "▶";
+    playBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      playSurahAudio(surah.number);
+    });
+
+    item.addEventListener("click", () => openSurahReader(surah.number));
+    item.append(main, playBtn);
+    grid.appendChild(item);
+  });
+}
+
+async function openSurahReader(surahNumber, scrollToAyah = null) {
+  const listView = document.getElementById("surahListView");
+  const readerView = document.getElementById("surahReaderView");
+  const loadingEl = document.getElementById("readerLoading");
+  const container = document.getElementById("ayahsContainer");
+  const basmalahEl = document.getElementById("readerBasmalah");
+
+  listView.classList.add("hidden");
+  readerView.classList.remove("hidden");
+  container.innerHTML = "";
+  loadingEl.classList.remove("hidden");
+
+  const surahInfo = allSurahs.find((s) => s.number === surahNumber) || {
+    number: surahNumber,
+    name: `سورة رقم ${surahNumber}`,
+    revelationType: "",
+    numberOfAyahs: ""
+  };
+  activeReaderSurah = surahInfo;
+
+  document.getElementById("readerSurahTitle").textContent = surahInfo.name;
+  const typeAr = surahInfo.revelationType === "Meccan" ? "مكية" : "مدنية";
+  document.getElementById("readerSurahMeta").textContent = `${typeAr} • ${surahInfo.numberOfAyahs} آية`;
+
+  if (surahNumber !== 1 && surahNumber !== 9) {
+    basmalahEl.classList.remove("hidden");
+  } else {
+    basmalahEl.classList.add("hidden");
+  }
+
+  try {
+    const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-uthmani`);
+    const json = await res.json();
+    loadingEl.classList.add("hidden");
+
+    if (!json || !json.data || !json.data.ayahs) {
+      container.textContent = "تعذر تحميل آيات السورة.";
+      return;
+    }
+
+    const bm = loadJSON(STORAGE_KEYS.quranBookmark, null);
+    const basmalahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
+
+    json.data.ayahs.forEach((ayah) => {
+      let text = ayah.text;
+      if (surahNumber !== 1 && ayah.numberInSurah === 1 && text.startsWith(basmalahPrefix)) {
+        text = text.slice(basmalahPrefix.length);
+      }
+
+      const span = document.createElement("span");
+      span.className = "ayah-span";
+      span.dataset.ayah = ayah.numberInSurah;
+      if (bm && bm.surahNumber === surahNumber && bm.ayahNumber === ayah.numberInSurah) {
+        span.classList.add("bookmarked");
+      }
+
+      span.append(document.createTextNode(text));
+
+      const num = document.createElement("span");
+      num.className = "ayah-num";
+      num.textContent = ayah.numberInSurah;
+      span.appendChild(num);
+
+      span.addEventListener("click", () => {
+        container.querySelectorAll(".ayah-span.bookmarked").forEach((el) => el.classList.remove("bookmarked"));
+        span.classList.add("bookmarked");
+        saveJSON(STORAGE_KEYS.quranBookmark, {
+          surahNumber,
+          surahName: surahInfo.name,
+          ayahNumber: ayah.numberInSurah
+        });
+        renderBookmarkBar();
+        showToast(`تم حفظ موضع القراءة: ${surahInfo.name} — آية ${ayah.numberInSurah}`);
+      });
+
+      container.appendChild(span);
+    });
+
+    if (scrollToAyah) {
+      const target = container.querySelector(`.ayah-span[data-ayah="${scrollToAyah}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+  } catch {
+    loadingEl.classList.add("hidden");
+    container.textContent = "حدث خطأ أثناء تحميل السورة. تأكد من اتصالك بالإنترنت.";
+  }
+}
+
+function initAudioPlayer() {
+  const audio = document.getElementById("quranAudioElement");
+  const playPauseBtn = document.getElementById("audioPlayPauseBtn");
+  const prevBtn = document.getElementById("audioPrevBtn");
+  const nextBtn = document.getElementById("audioNextBtn");
+  const repeatBtn = document.getElementById("audioRepeatBtn");
+  const closeBtn = document.getElementById("audioCloseBtn");
+  const seekBar = document.getElementById("audioSeekBar");
+  const currentTimeEl = document.getElementById("audioCurrentTime");
+  const durationEl = document.getElementById("audioDuration");
+
+  playPauseBtn.addEventListener("click", () => {
+    if (audio.paused) {
+      audio.play().catch(() => {});
+    } else {
+      audio.pause();
+    }
+  });
+
+  prevBtn.addEventListener("click", () => {
+    if (playingSurahNumber && playingSurahNumber > 1) {
+      playSurahAudio(playingSurahNumber - 1);
+    }
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (playingSurahNumber && playingSurahNumber < 114) {
+      playSurahAudio(playingSurahNumber + 1);
+    }
+  });
+
+  repeatBtn.addEventListener("click", () => {
+    isAudioRepeat = !isAudioRepeat;
+    audio.loop = isAudioRepeat;
+    repeatBtn.classList.toggle("active", isAudioRepeat);
+    showToast(isAudioRepeat ? "تم تفعيل تكرار التلاوة" : "تم إيقاف التكرار");
+  });
+
+  closeBtn.addEventListener("click", () => {
+    audio.pause();
+    document.getElementById("quranAudioBar").classList.add("hidden");
+    document.body.classList.remove("has-audio-bar");
+  });
+
+  audio.addEventListener("play", () => {
+    playPauseBtn.textContent = "⏸";
+  });
+
+  audio.addEventListener("pause", () => {
+    playPauseBtn.textContent = "▶";
+  });
+
+  audio.addEventListener("timeupdate", () => {
+    currentTimeEl.textContent = formatAudioTime(audio.currentTime);
+    if (audio.duration) {
+      durationEl.textContent = formatAudioTime(audio.duration);
+      seekBar.value = String(Math.floor((audio.currentTime / audio.duration) * 100));
+    }
+  });
+
+  audio.addEventListener("ended", () => {
+    if (!isAudioRepeat && playingSurahNumber && playingSurahNumber < 114) {
+      playSurahAudio(playingSurahNumber + 1);
+    }
+  });
+
+  seekBar.addEventListener("input", () => {
+    if (audio.duration) {
+      audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+    }
+  });
+}
+
+function playSurahAudio(surahNumber) {
+  const reciterKey = document.getElementById("reciterSelect").value || "basit";
+  const reciter = QURAN_RECITERS[reciterKey] || QURAN_RECITERS.basit;
+  const padded = String(surahNumber).padStart(3, "0");
+  const surahObj = allSurahs.find((s) => s.number === surahNumber);
+  const surahName = surahObj ? surahObj.name : `سورة ${surahNumber}`;
+
+  playingSurahNumber = surahNumber;
+  playDirectAudio(`${reciter.baseUrl}${padded}.mp3`, surahName, reciter.name);
+}
+
+function playDirectAudio(url, title, reciterName) {
+  const audio = document.getElementById("quranAudioElement");
+  const bar = document.getElementById("quranAudioBar");
+
+  document.getElementById("audioSurahName").textContent = title;
+  document.getElementById("audioReciterName").textContent = reciterName;
+  bar.classList.remove("hidden");
+  document.body.classList.add("has-audio-bar");
+
+  audio.src = url;
+  audio.play().catch(() => {
+    showToast("اضغط على زر التشغيل في الشريط السفلي لبدء التلاوة.");
+  });
+}
+
 // تشغيل التطبيق عند جاهزية الصفحة
 document.addEventListener("DOMContentLoaded", () => {
   initDailyQuote();
@@ -932,4 +1412,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initQuiz();
   initEmergencyModal();
   initNotifications();
+  initQuran();
 });

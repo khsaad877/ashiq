@@ -1058,6 +1058,405 @@ body {
   to { opacity: 0; transform: translateY(10px); }
 }
 
+/* =========================================
+   5. المصحف الصوتي والقرآن الكريم
+   ========================================= */
+body.has-audio-bar {
+  padding-bottom: 132px;
+}
+
+.quran-header {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.calm-verse-box {
+  background: linear-gradient(135deg, rgba(212, 175, 118, 0.1), rgba(107, 155, 210, 0.08));
+  border: 1px solid rgba(212, 175, 118, 0.3);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.calm-verse-text {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.38rem;
+  line-height: 2;
+  color: var(--accent-gold);
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.calm-verse-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.calm-verse-ref {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.calm-verse-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.bookmark-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: rgba(107, 155, 210, 0.1);
+  border: 1px solid rgba(107, 155, 210, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+}
+
+.reciter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.reciter-label {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.reciter-select {
+  cursor: pointer;
+}
+
+.quran-search-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 8px;
+}
+
+.filter-pill {
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.filter-pill.active {
+  background: var(--accent-gold-soft);
+  color: var(--accent-gold);
+  border-color: rgba(212, 175, 118, 0.4);
+}
+
+.quran-status {
+  text-align: center;
+  padding: 16px 0;
+}
+
+.surah-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-left: 4px;
+}
+
+@media (min-width: 560px) {
+  .surah-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.surah-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.surah-item:hover {
+  border-color: rgba(212, 175, 118, 0.4);
+  background: rgba(212, 175, 118, 0.05);
+}
+
+.surah-item-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.surah-num-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(212, 175, 118, 0.12);
+  border: 1px solid rgba(212, 175, 118, 0.3);
+  color: var(--accent-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.surah-item-name {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.12rem;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+
+.surah-item-meta {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.surah-play-mini {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(107, 155, 210, 0.14);
+  border: 1px solid rgba(107, 155, 210, 0.3);
+  color: var(--accent-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  transition: var(--transition);
+}
+
+.surah-play-mini:hover {
+  background: rgba(107, 155, 210, 0.28);
+  color: #fff;
+}
+
+/* واجهة قراءة السورة */
+.reader-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.reader-controls {
+  display: flex;
+  gap: 6px;
+}
+
+.surah-banner {
+  text-align: center;
+  background: var(--bg-input);
+  border: 1px solid rgba(212, 175, 118, 0.22);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.reader-surah-title {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.6rem;
+  color: var(--accent-gold);
+}
+
+.reader-surah-meta {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.reader-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.basmalah {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+  text-align: center;
+  margin: 12px 0 18px;
+  opacity: 0.92;
+}
+
+.ayahs-container {
+  background: #0b1021;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px 18px;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.55rem;
+  line-height: 2.35;
+  text-align: justify;
+  color: #edf1f7;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.ayah-span {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 2px 3px;
+  transition: background 0.2s ease;
+}
+
+.ayah-span:hover {
+  background: rgba(212, 175, 118, 0.1);
+}
+
+.ayah-span.bookmarked {
+  background: rgba(212, 175, 118, 0.2);
+  box-shadow: inset 0 -1px 0 rgba(212, 175, 118, 0.5);
+}
+
+.ayah-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 5px;
+  margin: 0 5px;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 118, 0.45);
+  color: var(--accent-gold);
+  font-family: "IBM Plex Sans Arabic", sans-serif;
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+
+/* المشغل الصوتي الثابت أسفل الشاشة */
+.audio-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 90;
+  background: rgba(11, 16, 33, 0.96);
+  border-top: 1px solid rgba(212, 175, 118, 0.28);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 10px 0 12px;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.audio-bar-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audio-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.audio-surah {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--accent-gold);
+}
+
+.audio-reciter {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.audio-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.audio-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.92rem;
+  transition: var(--transition);
+}
+
+.audio-btn:hover {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+}
+
+.audio-btn-main {
+  width: 42px;
+  height: 42px;
+  background: var(--accent-gold-soft);
+  border-color: rgba(212, 175, 118, 0.45);
+  color: var(--accent-gold);
+  font-size: 1rem;
+}
+
+.audio-btn.active {
+  background: var(--accent-blue-soft);
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.audio-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  direction: ltr;
+}
+
+.audio-time {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  min-width: 40px;
+  text-align: center;
+}
+
+.audio-seek {
+  flex: 1;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+  height: 4px;
+}
+
 /* تحسين الشاشات الأكبر */
 @media (min-width: 640px) {
   .card {

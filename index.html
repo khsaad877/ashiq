@@ -52,6 +52,7 @@
       <a href="#vent-section" class="nav-pill">رسائل لن تُرسل</a>
       <a href="#tasks-section" class="nav-pill">تشتيت وإنجاز</a>
       <a href="#quiz-section" class="nav-pill">مقياس التعلق</a>
+      <a href="#quran-section" class="nav-pill">القرآن الكريم</a>
     </nav>
   </header>
 
@@ -224,6 +225,93 @@
         </div>
       </div>
     </section>
+
+    <!-- 5. المصحف الصوتي والقرآن الكريم -->
+    <section id="quran-section" class="card quran-card">
+      <div class="card-header quran-header">
+        <div>
+          <span class="eyebrow">سكينة وطمأنينة</span>
+          <h2>المصحف الصوتي والقرآن الكريم</h2>
+        </div>
+        <button id="calmVerseBtn" class="btn btn-gold btn-sm" type="button">
+          آية لطمأنينة القلب
+        </button>
+      </div>
+
+      <!-- بطاقة آية لطمأنينة القلب -->
+      <div id="calmVerseBox" class="calm-verse-box hidden">
+        <p id="calmVerseText" class="calm-verse-text"></p>
+        <div class="calm-verse-footer">
+          <span id="calmVerseRef" class="calm-verse-ref"></span>
+          <div class="calm-verse-actions">
+            <button id="playCalmVerseBtn" class="btn btn-primary btn-sm" type="button">استماع للآية</button>
+            <button id="nextCalmVerseBtn" class="btn btn-secondary btn-sm" type="button">آية أخرى</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط إكمال القراءة من العلامة المرجعية -->
+      <div id="quranBookmarkBar" class="bookmark-bar hidden">
+        <span id="bookmarkText" class="bookmark-text"></span>
+        <button id="resumeBookmarkBtn" class="btn btn-gold btn-sm" type="button">إكمال القراءة</button>
+      </div>
+
+      <!-- اختيار القارئ -->
+      <div class="reciter-bar">
+        <label for="reciterSelect" class="reciter-label">القارئ:</label>
+        <select id="reciterSelect" class="text-input reciter-select" aria-label="اختيار القارئ">
+          <option value="basit">الشيخ عبد الباسط عبد الصمد (مجوّد)</option>
+          <option value="minshawi">الشيخ محمد صديق المنشاوي (مجوّد)</option>
+          <option value="husary">الشيخ محمود خليل الحصري (مجوّد)</option>
+          <option value="mustafa">الشيخ مصطفى إسماعيل (مجوّد)</option>
+          <option value="maher">الشيخ ماهر المعيقلي (مرتل هادئ)</option>
+          <option value="yasser">الشيخ ياسر الدوسري (مرتل هادئ)</option>
+        </select>
+      </div>
+
+      <!-- عرض فهرس السور (114 سورة) -->
+      <div id="surahListView" class="surah-list-view">
+        <div class="quran-search-row">
+          <input
+            id="surahSearchInput"
+            type="search"
+            class="text-input"
+            placeholder="ابحث باسم السورة أو رقمها (مثلاً: يوسف، 12)..."
+            autocomplete="off"
+          />
+          <div class="filter-pills" role="group" aria-label="تصفية السور">
+            <button type="button" class="filter-pill active" data-filter="all">الكل</button>
+            <button type="button" class="filter-pill" data-filter="Meccan">مكية</button>
+            <button type="button" class="filter-pill" data-filter="Medinan">مدنية</button>
+          </div>
+        </div>
+
+        <div id="surahListStatus" class="muted-text quran-status">جاري تحميل فهرس السور...</div>
+        <div id="surahGrid" class="surah-grid"></div>
+      </div>
+
+      <!-- عرض واجهة القراءة -->
+      <div id="surahReaderView" class="surah-reader-view hidden">
+        <div class="reader-toolbar">
+          <button id="backToSurahsBtn" class="btn btn-secondary btn-sm" type="button">← فهرس السور</button>
+          <div class="reader-controls">
+            <button id="fontDecreaseBtn" class="btn btn-secondary btn-sm" type="button" aria-label="تصغير الخط">أ-</button>
+            <button id="fontIncreaseBtn" class="btn btn-secondary btn-sm" type="button" aria-label="تكبير الخط">أ+</button>
+            <button id="playCurrentSurahBtn" class="btn btn-primary btn-sm" type="button">استماع للسورة</button>
+          </div>
+        </div>
+
+        <div class="surah-banner">
+          <h3 id="readerSurahTitle" class="reader-surah-title"></h3>
+          <p id="readerSurahMeta" class="reader-surah-meta"></p>
+          <p class="reader-hint">اضغط على أي آية لحفظ موضع القراءة عندها</p>
+        </div>
+
+        <div id="readerBasmalah" class="basmalah hidden">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div id="readerLoading" class="muted-text quran-status hidden">جاري تحميل الآيات بالرسم العثماني...</div>
+        <div id="ayahsContainer" class="ayahs-container"></div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer container">
@@ -301,6 +389,31 @@
         <button id="cancelRelapseBtn" class="btn btn-secondary" type="button">إلغاء</button>
       </div>
     </div>
+  </div>
+
+  <!-- المشغل الصوتي الثابت أسفل الشاشة -->
+  <div id="quranAudioBar" class="audio-bar hidden" role="region" aria-label="المشغل الصوتي للقرآن الكريم">
+    <div class="audio-bar-inner container">
+      <div class="audio-info">
+        <span id="audioSurahName" class="audio-surah">—</span>
+        <span id="audioReciterName" class="audio-reciter">—</span>
+      </div>
+
+      <div class="audio-controls">
+        <button id="audioPrevBtn" class="audio-btn" type="button" aria-label="السورة السابقة" title="السورة السابقة">⏮</button>
+        <button id="audioPlayPauseBtn" class="audio-btn audio-btn-main" type="button" aria-label="تشغيل أو إيقاف">▶</button>
+        <button id="audioNextBtn" class="audio-btn" type="button" aria-label="السورة التالية" title="السورة التالية">⏭</button>
+        <button id="audioRepeatBtn" class="audio-btn" type="button" aria-label="تكرار السورة" title="تكرار">🔁</button>
+        <button id="audioCloseBtn" class="audio-btn" type="button" aria-label="إغلاق المشغل" title="إغلاق">×</button>
+      </div>
+
+      <div class="audio-progress-row">
+        <span id="audioCurrentTime" class="audio-time">00:00</span>
+        <input id="audioSeekBar" type="range" min="0" max="100" value="0" class="audio-seek" aria-label="تقديم وتأخير التلاوة" />
+        <span id="audioDuration" class="audio-time">00:00</span>
+      </div>
+    </div>
+    <audio id="quranAudioElement" preload="metadata"></audio>
   </div>
 
   <!-- حاوية الإشعارات داخل الصفحة (Toast Notifications) -->
