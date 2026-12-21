@@ -12,10 +12,27 @@ const STORAGE_KEYS = {
   notifSettings: "sakina_notif_settings",
   lastCelebratedDay: "sakina_last_celebrated_day",
   quranSurahsCache: "sakina_quran_surahs_v1",
-  quranBookmark: "sakina_quran_bookmark",
+  quranBookmark: "sakina_quran_bookmark_page",
+  quranLastPage: "sakina_quran_last_page",
   quranFontSize: "sakina_quran_font_size",
   quranReciter: "sakina_quran_reciter"
 };
+
+// أرقام الصفحات الافتتاحية لكل سورة في مصحف المدينة (1 إلى 604)
+const SURAH_START_PAGES = [
+  1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305,312,
+  322,332,342,350,359,367,377,385,396,404,411,415,418,428,434,440,446,453,458,467,
+  477,483,489,496,499,502,507,511,515,518,520,523,526,528,531,534,537,542,545,549,
+  551,553,554,556,558,560,562,564,566,568,570,572,574,575,577,578,580,582,583,585,
+  586,587,587,589,590,591,591,592,593,594,595,595,596,596,597,597,598,598,599,599,
+  600,600,601,601,601,602,602,602,603,603,603,604,604,604
+];
+
+// أرقام الصفحات الافتتاحية للأجزاء الـ 30 في مصحف المدينة
+const JUZ_START_PAGES = [
+  1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,
+  302,322,342,362,382,402,422,442,462,482,502,522,542,562,582
+];
 
 const QURAN_RECITERS = {
   basit: {
@@ -992,7 +1009,8 @@ function initNotifications() {
 // =========================================
 let allSurahs = [];
 let currentSurahFilter = "all";
-let activeReaderSurah = null;
+let currentMushafPage = 1;
+let currentPagePrimarySurah = 1;
 let playingSurahNumber = null;
 let isAudioRepeat = false;
 let currentCalmVerseIdx = 0;
@@ -1069,21 +1087,97 @@ function initQuran() {
     });
   });
 
-  // أدوات القارئ
+  // تعبئة قائمة الأجزاء (1-30)
+  const juzSelect = document.getElementById("juzSelect");
+  for (let i = 1; i <= 30; i++) {
+    const opt = document.createElement("option");
+    opt.value = String(JUZ_START_PAGES[i - 1]);
+    opt.textContent = `الجزء ${i}`;
+    juzSelect.appendChild(opt);
+  }
+  juzSelect.addEventListener("change", () => {
+    if (juzSelect.value) {
+      openMushafPage(Number(juzSelect.value));
+      juzSelect.value = "";
+    }
+  });
+
+  // فتح المصحف مباشرة أو القفز لصفحة محددة
+  document.getElementById("openMushafBtn").addEventListener("click", () => {
+    const last = Number(localStorage.getItem(STORAGE_KEYS.quranLastPage) || 1);
+    openMushafPage(last);
+  });
+
+  document.getElementById("pageJumpForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("pageJumpInput");
+    const num = Number(input.value);
+    if (num >= 1 && num <= 604) {
+      openMushafPage(num);
+      input.value = "";
+    } else {
+      showToast("أدخل رقم صفحة صحيح بين 1 و 604.");
+    }
+  });
+
+  // أدوات القارئ وتقليب الصفحات
   document.getElementById("backToSurahsBtn").addEventListener("click", () => {
     document.getElementById("surahReaderView").classList.add("hidden");
     document.getElementById("surahListView").classList.remove("hidden");
   });
 
   document.getElementById("playCurrentSurahBtn").addEventListener("click", () => {
-    if (activeReaderSurah) {
-      playSurahAudio(activeReaderSurah.number);
+    if (currentPagePrimarySurah) {
+      playSurahAudio(currentPagePrimarySurah);
     }
+  });
+
+  document.getElementById("prevPageBtn").addEventListener("click", () => {
+    if (currentMushafPage > 1) openMushafPage(currentMushafPage - 1);
+  });
+
+  document.getElementById("nextPageBtn").addEventListener("click", () => {
+    if (currentMushafPage < 604) openMushafPage(currentMushafPage + 1);
+  });
+
+  // دعم السحب باللمس (Swipe) لتقليب الصفحات على الآيفون والجوال
+  const pageFrame = document.getElementById("mushafPageFrame");
+  let touchStartX = 0;
+  let touchStartY = 0;
+  pageFrame.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].clientX;
+    touchStartY = e.changedTouches[0].clientY;
+  }, { passive: true });
+
+  pageFrame.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx > 0 && currentMushafPage < 604) {
+        openMushafPage(currentMushafPage + 1);
+      } else if (dx < 0 && currentMushafPage > 1) {
+        openMushafPage(currentMushafPage - 1);
+      }
+    }
+  }, { passive: true });
+
+  // فاصل المصحف (Bookmark Ribbon)
+  document.getElementById("mushafRibbonBtn").addEventListener("click", () => {
+    const savedBm = Number(localStorage.getItem(STORAGE_KEYS.quranBookmark) || 0);
+    if (savedBm === currentMushafPage) {
+      localStorage.removeItem(STORAGE_KEYS.quranBookmark);
+      showToast("تمت إزالة فاصل المصحف من هذه الصفحة.");
+    } else {
+      localStorage.setItem(STORAGE_KEYS.quranBookmark, String(currentMushafPage));
+      showToast(`تم حفظ فاصل المصحف عند صفحة ${currentMushafPage}.`);
+    }
+    updateRibbonUI();
+    renderBookmarkBar();
   });
 
   // التحكم بحجم الخط
   const ayahsContainer = document.getElementById("ayahsContainer");
-  let fontSize = Number(localStorage.getItem(STORAGE_KEYS.quranFontSize) || 1.55);
+  let fontSize = Number(localStorage.getItem(STORAGE_KEYS.quranFontSize) || 1.5);
   const applyFontSize = () => {
     ayahsContainer.style.fontSize = `${fontSize}rem`;
     localStorage.setItem(STORAGE_KEYS.quranFontSize, String(fontSize));
@@ -1091,7 +1185,7 @@ function initQuran() {
   applyFontSize();
 
   document.getElementById("fontIncreaseBtn").addEventListener("click", () => {
-    fontSize = Math.min(2.4, +(fontSize + 0.15).toFixed(2));
+    fontSize = Math.min(2.3, +(fontSize + 0.15).toFixed(2));
     applyFontSize();
   });
 
@@ -1100,12 +1194,15 @@ function initQuran() {
     applyFontSize();
   });
 
-  // إكمال القراءة من العلامة المرجعية
+  // إكمال القراءة من الفاصل أو آخر صفحة
   document.getElementById("resumeBookmarkBtn").addEventListener("click", () => {
-    const bm = loadJSON(STORAGE_KEYS.quranBookmark, null);
-    if (bm) {
-      openSurahReader(bm.surahNumber, bm.ayahNumber);
-    }
+    const bmPage = Number(localStorage.getItem(STORAGE_KEYS.quranBookmark) || 0);
+    if (bmPage >= 1 && bmPage <= 604) openMushafPage(bmPage);
+  });
+
+  document.getElementById("resumeLastPageBtn").addEventListener("click", () => {
+    const lastPage = Number(localStorage.getItem(STORAGE_KEYS.quranLastPage) || 0);
+    if (lastPage >= 1 && lastPage <= 604) openMushafPage(lastPage);
   });
 
   initAudioPlayer();
@@ -1113,16 +1210,42 @@ function initQuran() {
   loadSurahsList();
 }
 
+function updateRibbonUI() {
+  const btn = document.getElementById("mushafRibbonBtn");
+  const label = document.getElementById("ribbonLabel");
+  const savedBm = Number(localStorage.getItem(STORAGE_KEYS.quranBookmark) || 0);
+  const isSaved = savedBm === currentMushafPage;
+  btn.classList.toggle("active", isSaved);
+  label.textContent = isSaved ? "محفوظ" : "فاصل";
+}
+
 function renderBookmarkBar() {
-  const bm = loadJSON(STORAGE_KEYS.quranBookmark, null);
+  const bmPage = Number(localStorage.getItem(STORAGE_KEYS.quranBookmark) || 0);
+  const lastPage = Number(localStorage.getItem(STORAGE_KEYS.quranLastPage) || 0);
   const bar = document.getElementById("quranBookmarkBar");
   const text = document.getElementById("bookmarkText");
-  if (!bm) {
+  const bmBtn = document.getElementById("resumeBookmarkBtn");
+  const lastBtn = document.getElementById("resumeLastPageBtn");
+
+  if (!bmPage && !lastPage) {
     bar.classList.add("hidden");
     return;
   }
-  text.textContent = `موضع القراءة المحفوظ: ${bm.surahName} — آية ${bm.ayahNumber}`;
+
   bar.classList.remove("hidden");
+  if (bmPage) {
+    text.textContent = `فاصل المصحف: صفحة ${bmPage}` + (lastPage && lastPage !== bmPage ? ` • آخر صفحة: ${lastPage}` : "");
+    bmBtn.classList.remove("hidden");
+  } else {
+    text.textContent = `آخر صفحة توقفت عندها: صفحة ${lastPage}`;
+    bmBtn.classList.add("hidden");
+  }
+
+  if (lastPage && lastPage !== bmPage) {
+    lastBtn.classList.remove("hidden");
+  } else {
+    lastBtn.classList.add("hidden");
+  }
 }
 
 async function loadSurahsList() {
@@ -1208,68 +1331,79 @@ function renderSurahGrid() {
       playSurahAudio(surah.number);
     });
 
-    item.addEventListener("click", () => openSurahReader(surah.number));
+    item.addEventListener("click", () => {
+      const startPage = SURAH_START_PAGES[surah.number - 1] || 1;
+      openMushafPage(startPage);
+    });
     item.append(main, playBtn);
     grid.appendChild(item);
   });
 }
 
-async function openSurahReader(surahNumber, scrollToAyah = null) {
+async function openMushafPage(pageNumber) {
+  const safePage = Math.max(1, Math.min(604, Number(pageNumber) || 1));
+  currentMushafPage = safePage;
+  localStorage.setItem(STORAGE_KEYS.quranLastPage, String(safePage));
+  renderBookmarkBar();
+  updateRibbonUI();
+
   const listView = document.getElementById("surahListView");
   const readerView = document.getElementById("surahReaderView");
   const loadingEl = document.getElementById("readerLoading");
   const container = document.getElementById("ayahsContainer");
-  const basmalahEl = document.getElementById("readerBasmalah");
 
   listView.classList.add("hidden");
   readerView.classList.remove("hidden");
   container.innerHTML = "";
   loadingEl.classList.remove("hidden");
 
-  const surahInfo = allSurahs.find((s) => s.number === surahNumber) || {
-    number: surahNumber,
-    name: `سورة رقم ${surahNumber}`,
-    revelationType: "",
-    numberOfAyahs: ""
-  };
-  activeReaderSurah = surahInfo;
-
-  document.getElementById("readerSurahTitle").textContent = surahInfo.name;
-  const typeAr = surahInfo.revelationType === "Meccan" ? "مكية" : "مدنية";
-  document.getElementById("readerSurahMeta").textContent = `${typeAr} • ${surahInfo.numberOfAyahs} آية`;
-
-  if (surahNumber !== 1 && surahNumber !== 9) {
-    basmalahEl.classList.remove("hidden");
-  } else {
-    basmalahEl.classList.add("hidden");
-  }
+  document.getElementById("pageNumberFooter").textContent = `— صفحة ${safePage} من 604 —`;
+  document.getElementById("prevPageBtn").disabled = safePage <= 1;
+  document.getElementById("nextPageBtn").disabled = safePage >= 604;
 
   try {
-    const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/quran-uthmani`);
+    const res = await fetch(`https://api.alquran.cloud/v1/page/${safePage}/quran-uthmani`);
     const json = await res.json();
     loadingEl.classList.add("hidden");
 
-    if (!json || !json.data || !json.data.ayahs) {
-      container.textContent = "تعذر تحميل آيات السورة.";
+    if (!json || !json.data || !json.data.ayahs || json.data.ayahs.length === 0) {
+      container.textContent = "تعذر تحميل صفحة المصحف.";
       return;
     }
 
-    const bm = loadJSON(STORAGE_KEYS.quranBookmark, null);
+    const ayahs = json.data.ayahs;
+    const firstAyah = ayahs[0];
+    currentPagePrimarySurah = firstAyah.surah.number;
+
+    // أسماء السور في هذه الصفحة ورقم الجزء
+    const uniqueSurahs = [...new Set(ayahs.map((a) => a.surah.name))];
+    document.getElementById("pageSurahHeader").textContent = uniqueSurahs.join(" • ");
+    document.getElementById("pageJuzHeader").textContent = `الجزء ${firstAyah.juz}`;
+
     const basmalahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
 
-    json.data.ayahs.forEach((ayah) => {
+    ayahs.forEach((ayah) => {
+      if (ayah.numberInSurah === 1) {
+        const divider = document.createElement("div");
+        divider.className = "mushaf-surah-divider";
+        divider.textContent = ayah.surah.name;
+        container.appendChild(divider);
+
+        if (ayah.surah.number !== 1 && ayah.surah.number !== 9) {
+          const bas = document.createElement("div");
+          bas.className = "mushaf-basmalah-inline";
+          bas.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
+          container.appendChild(bas);
+        }
+      }
+
       let text = ayah.text;
-      if (surahNumber !== 1 && ayah.numberInSurah === 1 && text.startsWith(basmalahPrefix)) {
+      if (ayah.surah.number !== 1 && ayah.numberInSurah === 1 && text.startsWith(basmalahPrefix)) {
         text = text.slice(basmalahPrefix.length);
       }
 
       const span = document.createElement("span");
       span.className = "ayah-span";
-      span.dataset.ayah = ayah.numberInSurah;
-      if (bm && bm.surahNumber === surahNumber && bm.ayahNumber === ayah.numberInSurah) {
-        span.classList.add("bookmarked");
-      }
-
       span.append(document.createTextNode(text));
 
       const num = document.createElement("span");
@@ -1277,30 +1411,11 @@ async function openSurahReader(surahNumber, scrollToAyah = null) {
       num.textContent = ayah.numberInSurah;
       span.appendChild(num);
 
-      span.addEventListener("click", () => {
-        container.querySelectorAll(".ayah-span.bookmarked").forEach((el) => el.classList.remove("bookmarked"));
-        span.classList.add("bookmarked");
-        saveJSON(STORAGE_KEYS.quranBookmark, {
-          surahNumber,
-          surahName: surahInfo.name,
-          ayahNumber: ayah.numberInSurah
-        });
-        renderBookmarkBar();
-        showToast(`تم حفظ موضع القراءة: ${surahInfo.name} — آية ${ayah.numberInSurah}`);
-      });
-
       container.appendChild(span);
     });
-
-    if (scrollToAyah) {
-      const target = container.querySelector(`.ayah-span[data-ayah="${scrollToAyah}"]`);
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }
   } catch {
     loadingEl.classList.add("hidden");
-    container.textContent = "حدث خطأ أثناء تحميل السورة. تأكد من اتصالك بالإنترنت.";
+    container.textContent = "حدث خطأ أثناء تحميل الصفحة. تأكد من اتصالك بالإنترنت.";
   }
 }
 

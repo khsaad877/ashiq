@@ -1354,6 +1354,165 @@ body.has-audio-bar {
   vertical-align: middle;
 }
 
+.bookmark-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mushaf-quick-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.juz-select {
+  flex: 1 1 130px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+}
+
+.page-jump-form {
+  display: flex;
+  gap: 6px;
+  flex: 1 1 150px;
+}
+
+.page-jump-input {
+  width: 100%;
+  min-width: 90px;
+  padding: 8px 10px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* إطار صفحة المصحف الورقي */
+.mushaf-page-frame {
+  position: relative;
+  background: linear-gradient(180deg, #0f1628 0%, #0b1021 100%);
+  border: 2px solid rgba(212, 175, 118, 0.32);
+  border-radius: 16px;
+  padding: 18px 18px 16px;
+  box-shadow:
+    inset 0 0 0 5px #0b1021,
+    inset 0 0 0 6px rgba(212, 175, 118, 0.16),
+    0 14px 34px rgba(0, 0, 0, 0.45);
+  touch-action: pan-y;
+}
+
+.mushaf-ribbon-btn {
+  position: absolute;
+  top: -2px;
+  left: 22px;
+  background: rgba(212, 175, 118, 0.14);
+  color: var(--text-secondary);
+  border: 1px solid rgba(212, 175, 118, 0.35);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  padding: 5px 10px 7px;
+  font-family: inherit;
+  font-size: 0.76rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: var(--transition);
+}
+
+.mushaf-ribbon-btn.active {
+  background: linear-gradient(180deg, #b84a4a, #8f3232);
+  color: #fff5f5;
+  border-color: rgba(248, 180, 180, 0.5);
+  padding-bottom: 11px;
+  box-shadow: 0 6px 14px rgba(184, 74, 74, 0.35);
+}
+
+.mushaf-page-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 6px 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(212, 175, 118, 0.18);
+  font-size: 0.84rem;
+  color: var(--accent-gold);
+}
+
+.mushaf-top-surah {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.mushaf-page-body {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 2.35;
+  text-align: justify;
+  color: #f0ece1;
+  min-height: 320px;
+  padding: 4px 4px 10px;
+}
+
+.mushaf-surah-divider {
+  text-align: center;
+  margin: 14px 0 8px;
+  padding: 8px 12px;
+  background: rgba(212, 175, 118, 0.08);
+  border: 1px solid rgba(212, 175, 118, 0.28);
+  border-radius: 10px;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--accent-gold);
+}
+
+.mushaf-basmalah-inline {
+  text-align: center;
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.35rem;
+  color: #e4decb;
+  margin: 6px 0 12px;
+}
+
+.mushaf-page-bottom {
+  text-align: center;
+  padding-top: 12px;
+  margin-top: 10px;
+  border-top: 1px solid rgba(212, 175, 118, 0.18);
+}
+
+.mushaf-page-num {
+  display: inline-block;
+  font-size: 0.85rem;
+  color: var(--accent-gold);
+  background: rgba(212, 175, 118, 0.08);
+  border: 1px solid rgba(212, 175, 118, 0.24);
+  padding: 2px 14px;
+  border-radius: 999px;
+}
+
+.mushaf-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mushaf-swipe-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-align: center;
+  display: none;
+}
+
+@media (min-width: 520px) {
+  .mushaf-swipe-hint {
+    display: inline;
+  }
+}
+
 /* المشغل الصوتي الثابت أسفل الشاشة */
 .audio-bar {
   position: fixed;

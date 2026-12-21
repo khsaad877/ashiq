@@ -250,13 +250,16 @@
         </div>
       </div>
 
-      <!-- شريط إكمال القراءة من العلامة المرجعية -->
+      <!-- شريط إكمال القراءة والفاصل المرجعي -->
       <div id="quranBookmarkBar" class="bookmark-bar hidden">
         <span id="bookmarkText" class="bookmark-text"></span>
-        <button id="resumeBookmarkBtn" class="btn btn-gold btn-sm" type="button">إكمال القراءة</button>
+        <div class="bookmark-actions">
+          <button id="resumeBookmarkBtn" class="btn btn-gold btn-sm hidden" type="button">العودة للفاصل</button>
+          <button id="resumeLastPageBtn" class="btn btn-secondary btn-sm hidden" type="button">آخر صفحة</button>
+        </div>
       </div>
 
-      <!-- اختيار القارئ -->
+      <!-- اختيار القارئ والوصول السريع للصفحة/الجزء -->
       <div class="reciter-bar">
         <label for="reciterSelect" class="reciter-label">القارئ:</label>
         <select id="reciterSelect" class="text-input reciter-select" aria-label="اختيار القارئ">
@@ -267,6 +270,17 @@
           <option value="maher">الشيخ ماهر المعيقلي (مرتل هادئ)</option>
           <option value="yasser">الشيخ ياسر الدوسري (مرتل هادئ)</option>
         </select>
+      </div>
+
+      <div class="mushaf-quick-jump">
+        <button id="openMushafBtn" class="btn btn-primary btn-sm" type="button">فتح المصحف (صفحات 1–604)</button>
+        <select id="juzSelect" class="text-input juz-select" aria-label="الانتقال إلى جزء">
+          <option value="">انتقل لجزء...</option>
+        </select>
+        <form id="pageJumpForm" class="page-jump-form">
+          <input id="pageJumpInput" type="number" min="1" max="604" class="text-input page-jump-input" placeholder="صفحة 1-604" />
+          <button class="btn btn-secondary btn-sm" type="submit">اذهب</button>
+        </form>
       </div>
 
       <!-- عرض فهرس السور (114 سورة) -->
@@ -290,7 +304,7 @@
         <div id="surahGrid" class="surah-grid"></div>
       </div>
 
-      <!-- عرض واجهة القراءة -->
+      <!-- عرض المصحف الورقي (صفحات 1 - 604) -->
       <div id="surahReaderView" class="surah-reader-view hidden">
         <div class="reader-toolbar">
           <button id="backToSurahsBtn" class="btn btn-secondary btn-sm" type="button">← فهرس السور</button>
@@ -301,15 +315,32 @@
           </div>
         </div>
 
-        <div class="surah-banner">
-          <h3 id="readerSurahTitle" class="reader-surah-title"></h3>
-          <p id="readerSurahMeta" class="reader-surah-meta"></p>
-          <p class="reader-hint">اضغط على أي آية لحفظ موضع القراءة عندها</p>
-        </div>
+        <!-- إطار صفحة المصحف الورقي -->
+        <article id="mushafPageFrame" class="mushaf-page-frame" aria-label="صفحة المصحف الشريف">
+          <button id="mushafRibbonBtn" class="mushaf-ribbon-btn" type="button" aria-label="حفظ فاصل المصحف" title="فاصل المصحف (علامة مرجعية)">
+            <span class="ribbon-icon">🔖</span>
+            <span id="ribbonLabel">فاصل</span>
+          </button>
 
-        <div id="readerBasmalah" class="basmalah hidden">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-        <div id="readerLoading" class="muted-text quran-status hidden">جاري تحميل الآيات بالرسم العثماني...</div>
-        <div id="ayahsContainer" class="ayahs-container"></div>
+          <div class="mushaf-page-top">
+            <span id="pageSurahHeader" class="mushaf-top-surah">—</span>
+            <span id="pageJuzHeader" class="mushaf-top-juz">—</span>
+          </div>
+
+          <div id="readerLoading" class="muted-text quran-status hidden">جاري تحميل الصفحة...</div>
+          <div id="ayahsContainer" class="mushaf-page-body"></div>
+
+          <div class="mushaf-page-bottom">
+            <span id="pageNumberFooter" class="mushaf-page-num">— 1 —</span>
+          </div>
+        </article>
+
+        <!-- أزرار تقليب الصفحات -->
+        <div class="mushaf-nav-bar">
+          <button id="prevPageBtn" class="btn btn-secondary btn-sm" type="button">→ الصفحة السابقة</button>
+          <span class="mushaf-swipe-hint">اسحب يميناً أو يساراً لتقليب الصفحات</span>
+          <button id="nextPageBtn" class="btn btn-gold btn-sm" type="button">الصفحة التالية ←</button>
+        </div>
       </div>
     </section>
   </main>
