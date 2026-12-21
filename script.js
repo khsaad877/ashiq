@@ -8,8 +8,23 @@ const STORAGE_KEYS = {
   privateLogs: "sakina_private_logs",
   tasks: "sakina_daily_tasks",
   reasons: "sakina_distance_reasons",
-  quizResult: "sakina_quiz_result"
+  quizResult: "sakina_quiz_result",
+  notifSettings: "sakina_notif_settings",
+  lastCelebratedDay: "sakina_last_celebrated_day"
 };
+
+const DEFAULT_NOTIF_SETTINGS = {
+  enabled: false,
+  time: "22:00",
+  types: {
+    newDay: true,
+    support: true,
+    tasks: true
+  },
+  lastNotifiedDate: ""
+};
+
+let swRegistration = null;
 
 // اقتباسات أدبية واقعية وهادئة
 const DAILY_QUOTES = [
@@ -139,7 +154,9 @@ function initCounter() {
 
   startBtn.addEventListener("click", () => {
     localStorage.setItem(STORAGE_KEYS.journeyStart, String(Date.now()));
+    localStorage.setItem(STORAGE_KEYS.lastCelebratedDay, "0");
     renderCounterState();
+    showToast("بدأت رحلة تعافيك الآن.. خطوة شجاعة نحو سلامك.");
   });
 
   relapseBtn.addEventListener("click", () => {
@@ -214,6 +231,17 @@ function renderCounterState() {
     else badgeEl.textContent = "مساحة تعافٍ ناضجة";
 
     document.getElementById("counterMeta").textContent = `بدأت هذه المرحلة في ${formatArabicDate(startTs)}`;
+
+    const lastDay = Number(localStorage.getItem(STORAGE_KEYS.lastCelebratedDay) || 0);
+    if (days > lastDay) {
+      localStorage.setItem(STORAGE_KEYS.lastCelebratedDay, String(days));
+      const msg = `أتممت اليوم ${days} في رحلة التعافي! فخورون بثباتك.`;
+      showToast(msg);
+      const settings = loadJSON(STORAGE_KEYS.notifSettings, DEFAULT_NOTIF_SETTINGS);
+      if (settings.enabled && settings.types.newDay) {
+        sendSystemNotification("إنجاز يوم جديد في عاشق", msg);
+      }
+    }
   };
 
   updateTick();
@@ -255,6 +283,7 @@ function initVentSpace() {
 
     input.value = "";
     showFeedback("تلاشت الرسالة بهدوء.. خفّ العبء عن صدرك الآن.");
+    showToast("تم تحرير الرسالة وتبخيرها بهدوء.");
 
     setTimeout(() => {
       overlay.classList.add("hidden");
@@ -396,6 +425,9 @@ function renderTasks() {
       );
       saveJSON(STORAGE_KEYS.tasks, updated);
       renderTasks();
+      if (checkbox.checked) {
+        showToast(`أحسنت! أنجزت: ${task.text}`);
+      }
     });
 
     const span = document.createElement("span");
@@ -538,6 +570,7 @@ function initEmergencyModal() {
     modal.classList.remove("hidden");
     renderReasons();
     startBreathing();
+    showToast("توقف لحظة وتنفس ببطء.. أنت أقوى من لحظة الضعف.");
   };
 
   const closeModal = () => {
@@ -547,7 +580,10 @@ function initEmergencyModal() {
 
   openBtn.addEventListener("click", openModal);
   closeBtn.addEventListener("click", closeModal);
-  calmBtn.addEventListener("click", closeModal);
+  calmBtn.addEventListener("click", () => {
+    closeModal();
+    showToast("انتصار جديد لنفسك.. شكراً لأنك اخترت هدوءك.");
+  });
   modal.addEventListener("click", (e) => {
     if (e.target === modal) closeModal();
   });
@@ -662,6 +698,231 @@ function renderReasons() {
   });
 }
 
+// =========================================
+// 6. الإشعارات داخل الصفحة (Toast) + Service Worker + التذكيرات
+// =========================================
+function showToast(message) {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+
+  const dot = document.createElement("span");
+  dot.className = "toast-dot";
+
+  const text = document.createElement("span");
+  text.textContent = message;
+
+  toast.append(dot, text);
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add("toast-out");
+    setTimeout(() => toast.remove(), 260);
+  }, 3400);
+}
+
+async function registerServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    try {
+      swRegistration = await navigator.serviceWorker.register("/sw.js");
+    } catch {
+      swRegistration = null;
+    }
+  }
+}
+
+async function sendSystemNotification(title, body) {
+  if (!("Notification" in window) || Notification.permission !== "granted") {
+    return false;
+  }
+
+  const options = {
+    body,
+    icon: "/apple-touch-icon.png",
+    badge: "/favicon.png",
+    dir: "rtl",
+    lang: "ar"
+  };
+
+  try {
+    if (swRegistration && swRegistration.showNotification) {
+      await swRegistration.showNotification(title, options);
+      return true;
+    }
+    new Notification(title, options);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function getReminderPayload(settings) {
+  const startRaw = localStorage.getItem(STORAGE_KEYS.journeyStart);
+  const days = startRaw ? Math.floor(Math.max(0, Date.now() - Number(startRaw)) / 86400000) : 0;
+  const candidates = [];
+
+  if (settings.types.support) {
+    candidates.push({
+      title: "رسالة تثبيت — عاشق",
+      body: "لا ترسل، لا تتصل.. انتصارك اليوم أهم من لحظة ضعف."
+    });
+  }
+  if (settings.types.newDay) {
+    candidates.push({
+      title: "عداد التعافي — عاشق",
+      body: startRaw
+        ? `واصلت الثبات حتى اليوم ${days}. كل ساعة تمر تقرّبك من هدوئك.`
+        : "ابدأ عداد التعافي اليوم وامنح قلبك مساحة للراحة."
+    });
+  }
+  if (settings.types.tasks) {
+    candidates.push({
+      title: "مهام التشتيت اليومية",
+      body: "هل أنجزت مهمة صغيرة لنفسك اليوم؟ خطوة بسيطة تصنع فرقاً."
+    });
+  }
+
+  if (candidates.length === 0) {
+    return {
+      title: "تذكير هادئ — عاشق",
+      body: "لا ترسل، لا تتصل.. انتصارك اليوم أهم من لحظة ضعف."
+    };
+  }
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function initNotifications() {
+  registerServiceWorker();
+
+  const modal = document.getElementById("notificationsModal");
+  const openBtn = document.getElementById("openNotificationsBtn");
+  const closeBtn = document.getElementById("closeNotificationsBtn");
+  const saveBtn = document.getElementById("saveNotificationsBtn");
+  const enableBtn = document.getElementById("enableNotificationsBtn");
+  const testBtn = document.getElementById("testNotificationBtn");
+  const statusBadge = document.getElementById("notifPermissionStatus");
+  const statusDot = document.getElementById("notifStatusDot");
+
+  const timeInput = document.getElementById("reminderTimeInput");
+  const typeNewDay = document.getElementById("typeNewDay");
+  const typeSupport = document.getElementById("typeSupport");
+  const typeTasks = document.getElementById("typeTasks");
+
+  const getSettings = () => {
+    const saved = loadJSON(STORAGE_KEYS.notifSettings, DEFAULT_NOTIF_SETTINGS);
+    return {
+      ...DEFAULT_NOTIF_SETTINGS,
+      ...saved,
+      types: { ...DEFAULT_NOTIF_SETTINGS.types, ...(saved.types || {}) }
+    };
+  };
+
+  const syncUI = () => {
+    const s = getSettings();
+    timeInput.value = s.time || "22:00";
+    typeNewDay.checked = Boolean(s.types.newDay);
+    typeSupport.checked = Boolean(s.types.support);
+    typeTasks.checked = Boolean(s.types.tasks);
+
+    if (!("Notification" in window)) {
+      statusBadge.textContent = "غير مدعومة هنا";
+      statusDot.classList.add("hidden");
+    } else if (Notification.permission === "granted") {
+      statusBadge.textContent = "مفعّلة";
+      statusDot.classList.remove("hidden");
+    } else if (Notification.permission === "denied") {
+      statusBadge.textContent = "مرفوضة من المتصفح";
+      statusDot.classList.add("hidden");
+    } else {
+      statusBadge.textContent = "غير مفعّلة";
+      statusDot.classList.add("hidden");
+    }
+  };
+
+  const persistSettings = () => {
+    const current = getSettings();
+    const updated = {
+      ...current,
+      enabled: "Notification" in window && Notification.permission === "granted",
+      time: timeInput.value || "22:00",
+      types: {
+        newDay: typeNewDay.checked,
+        support: typeSupport.checked,
+        tasks: typeTasks.checked
+      }
+    };
+    saveJSON(STORAGE_KEYS.notifSettings, updated);
+    syncUI();
+  };
+
+  openBtn.addEventListener("click", () => {
+    syncUI();
+    modal.classList.remove("hidden");
+  });
+
+  const closeModal = () => modal.classList.add("hidden");
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeModal();
+  });
+
+  saveBtn.addEventListener("click", () => {
+    persistSettings();
+    closeModal();
+    showToast("تم حفظ إعدادات التذكيرات.");
+  });
+
+  enableBtn.addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      showToast("المتصفح الحالي لا يدعم إشعارات النظام؛ ستصلك التذكيرات داخل الموقع.");
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      persistSettings();
+      if (permission === "granted") {
+        showToast("تم تفعيل إشعارات التعافي بنجاح.");
+      } else if (permission === "denied") {
+        showToast("تم رفض صلاحية الإشعارات؛ يمكنك تفعيلها من إعدادات المتصفح.");
+      }
+    } catch {
+      showToast("تعذر طلب صلاحية الإشعارات.");
+    }
+  });
+
+  testBtn.addEventListener("click", async () => {
+    persistSettings();
+    const payload = getReminderPayload(getSettings());
+    const sent = await sendSystemNotification(payload.title, payload.body);
+    if (sent) {
+      showToast("تم إرسال إشعار تجريبي إلى جهازك الآن.");
+    } else {
+      showToast(`${payload.title}: ${payload.body}`);
+    }
+  });
+
+  // فحص التذكير اليومي كل 30 ثانية أثناء فتح التطبيق
+  setInterval(() => {
+    const s = getSettings();
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const todayKey = now.toISOString().slice(0, 10);
+
+    if (`${hh}:${mm}` === s.time && s.lastNotifiedDate !== todayKey) {
+      s.lastNotifiedDate = todayKey;
+      saveJSON(STORAGE_KEYS.notifSettings, s);
+      const payload = getReminderPayload(s);
+      sendSystemNotification(payload.title, payload.body);
+      showToast(payload.body);
+    }
+  }, 30000);
+
+  syncUI();
+}
+
 // تشغيل التطبيق عند جاهزية الصفحة
 document.addEventListener("DOMContentLoaded", () => {
   initDailyQuote();
@@ -670,4 +931,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initTasks();
   initQuiz();
   initEmergencyModal();
+  initNotifications();
 });

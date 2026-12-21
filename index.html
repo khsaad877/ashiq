@@ -30,10 +30,21 @@
         </div>
       </div>
 
-      <button id="openEmergencyBtn" class="btn-emergency" type="button" aria-label="زر الطوارئ لا تتصل">
-        <span class="pulse-ring" aria-hidden="true"></span>
-        <span>لا تتصل / طوارئ</span>
-      </button>
+      <div class="top-actions">
+        <button id="openNotificationsBtn" class="btn-icon-bell" type="button" aria-label="تذكيرات التعافي" title="تذكيرات التعافي">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="bell-label">تذكيرات</span>
+          <span id="notifStatusDot" class="notif-dot hidden" aria-hidden="true"></span>
+        </button>
+
+        <button id="openEmergencyBtn" class="btn-emergency" type="button" aria-label="زر الطوارئ لا تتصل">
+          <span class="pulse-ring" aria-hidden="true"></span>
+          <span>لا تتصل / طوارئ</span>
+        </button>
+      </div>
     </div>
 
     <nav class="quick-nav container" aria-label="التنقل السريع">
@@ -288,6 +299,62 @@
       <div class="modal-footer modal-footer-row">
         <button id="confirmRelapseBtn" class="btn btn-subtle-danger" type="button">نعم، ابدأ من جديد</button>
         <button id="cancelRelapseBtn" class="btn btn-secondary" type="button">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- حاوية الإشعارات داخل الصفحة (Toast Notifications) -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- نافذة إعدادات التذكيرات والإشعارات -->
+  <div id="notificationsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notificationsTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="notificationsTitle">تذكيرات التعافي</h2>
+        <button id="closeNotificationsBtn" class="icon-close" type="button" aria-label="إغلاق">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="notif-permission-box">
+          <div class="notif-perm-info">
+            <span class="notif-perm-title">حالة إشعارات الجهاز</span>
+            <span id="notifPermissionStatus" class="status-badge">غير مفعّلة</span>
+          </div>
+          <p class="muted-text notif-hint">
+            على الآيفون (iOS Safari)، أضف الموقع أولاً إلى <strong>الشاشة الرئيسية (Add to Home Screen)</strong> ثم افتحه من هناك لتعمل الإشعارات.
+          </p>
+          <button id="enableNotificationsBtn" class="btn btn-primary btn-full" type="button">
+            تفعيل الإشعارات
+          </button>
+        </div>
+
+        <div class="notif-setting-group">
+          <label for="reminderTimeInput" class="setting-label">وقت التذكير اليومي (يُفضّل ليلاً وقت الضعف)</label>
+          <input id="reminderTimeInput" type="time" class="text-input time-input" value="22:00" />
+        </div>
+
+        <div class="notif-setting-group">
+          <span class="setting-label">أنواع التذكيرات المفعّلة:</span>
+          <div class="notif-types-list">
+            <label class="notif-check-item">
+              <input id="typeNewDay" type="checkbox" checked />
+              <span>تذكير بإنجاز يوم جديد في عداد التعافي</span>
+            </label>
+            <label class="notif-check-item">
+              <input id="typeSupport" type="checkbox" checked />
+              <span>رسالة دعم سريعة وتثبيت («لا ترسل، لا تتصل.. انتصارك اليوم أهم من لحظة ضعف»)</span>
+            </label>
+            <label class="notif-check-item">
+              <input id="typeTasks" type="checkbox" checked />
+              <span>تذكير بمهام التشتيت اليومية</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer modal-footer-row">
+        <button id="testNotificationBtn" class="btn btn-gold" type="button">تجربة إشعار الآن</button>
+        <button id="saveNotificationsBtn" class="btn btn-secondary" type="button">حفظ وإغلاق</button>
       </div>
     </div>
   </div>
