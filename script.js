@@ -1986,6 +1986,132 @@ function initTasbih() {
   renderUI();
 }
 
+// =========================================
+// 10. صوتيات خاصة لك (يمكن تعديل الأسماء أو إضافة مقاطع جديدة بسهولة هنا)
+// =========================================
+const PRIVATE_AUDIOS = [
+  {
+    id: "pa1",
+    title: "مقطع صوتي 1",
+    subtitle: "تسجيل خاص",
+    src: "./audio/1.m4a"
+  }
+];
+
+function initPrivateAudios() {
+  const listEl = document.getElementById("privateAudioList");
+  if (!listEl) return;
+
+  listEl.innerHTML = "";
+  const audioInstances = [];
+
+  PRIVATE_AUDIOS.forEach((clip) => {
+    const item = document.createElement("div");
+    item.className = "private-audio-item";
+
+    const audio = new Audio(clip.src);
+    audio.preload = "metadata";
+    audioInstances.push({ audio, item, playBtn: null });
+
+    const top = document.createElement("div");
+    top.className = "private-audio-top";
+
+    const playBtn = document.createElement("button");
+    playBtn.className = "private-audio-play";
+    playBtn.type = "button";
+    playBtn.setAttribute("aria-label", `تشغيل ${clip.title}`);
+    playBtn.textContent = "▶";
+    audioInstances[audioInstances.length - 1].playBtn = playBtn;
+
+    const meta = document.createElement("div");
+    meta.className = "private-audio-meta";
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "private-audio-title";
+    titleEl.textContent = clip.title;
+
+    const subEl = document.createElement("span");
+    subEl.className = "private-audio-sub";
+    subEl.textContent = clip.subtitle || "";
+
+    meta.append(titleEl, subEl);
+    top.append(playBtn, meta);
+
+    const progressRow = document.createElement("div");
+    progressRow.className = "audio-progress-row";
+
+    const currTimeEl = document.createElement("span");
+    currTimeEl.className = "audio-time";
+    currTimeEl.textContent = "00:00";
+
+    const seekBar = document.createElement("input");
+    seekBar.type = "range";
+    seekBar.min = "0";
+    seekBar.max = "100";
+    seekBar.value = "0";
+    seekBar.className = "audio-seek";
+    seekBar.setAttribute("aria-label", `شريط التقدم - ${clip.title}`);
+
+    const durTimeEl = document.createElement("span");
+    durTimeEl.className = "audio-time";
+    durTimeEl.textContent = "00:00";
+
+    progressRow.append(currTimeEl, seekBar, durTimeEl);
+    item.append(top, progressRow);
+    listEl.appendChild(item);
+
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audioInstances.forEach((inst) => {
+          if (inst.audio !== audio && !inst.audio.paused) {
+            inst.audio.pause();
+          }
+        });
+        audio.play().catch(() => {
+          showToast("تعذر تشغيل المقطع الصوتي.");
+        });
+      } else {
+        audio.pause();
+      }
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      durTimeEl.textContent = formatAudioTime(audio.duration);
+    });
+
+    audio.addEventListener("play", () => {
+      playBtn.textContent = "⏸";
+      item.classList.add("playing");
+    });
+
+    audio.addEventListener("pause", () => {
+      playBtn.textContent = "▶";
+      item.classList.remove("playing");
+    });
+
+    audio.addEventListener("ended", () => {
+      playBtn.textContent = "▶";
+      item.classList.remove("playing");
+      seekBar.value = "0";
+      currTimeEl.textContent = "00:00";
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      currTimeEl.textContent = formatAudioTime(audio.currentTime);
+      if (audio.duration) {
+        durTimeEl.textContent = formatAudioTime(audio.duration);
+        seekBar.value = String(Math.floor((audio.currentTime / audio.duration) * 100));
+      }
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (audio.duration) {
+        audio.currentTime = (Number(seekBar.value) / 100) * audio.duration;
+      }
+    });
+  });
+}
+
 // تشغيل التطبيق عند جاهزية الصفحة
 document.addEventListener("DOMContentLoaded", () => {
   initDailyQuote();
@@ -1998,4 +2124,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initQuran();
   initPrayersAndAdhkar();
   initTasbih();
+  initPrivateAudios();
 });

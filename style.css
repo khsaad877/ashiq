@@ -1995,6 +1995,75 @@ body.has-audio-bar {
   text-align: center;
 }
 
+/* =========================================
+   8. صوتيات خاصة لك
+   ========================================= */
+.private-audio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.private-audio-item {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: var(--transition);
+}
+
+.private-audio-item.playing {
+  border-color: rgba(212, 175, 118, 0.45);
+  background: rgba(212, 175, 118, 0.06);
+}
+
+.private-audio-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.private-audio-play {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--accent-gold-soft);
+  border: 1px solid rgba(212, 175, 118, 0.45);
+  color: var(--accent-gold);
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.private-audio-play:hover {
+  background: rgba(212, 175, 118, 0.25);
+  transform: scale(1.04);
+}
+
+.private-audio-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.private-audio-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.private-audio-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
 /* تحسين الشاشات الأكبر */
 @media (min-width: 640px) {
   .card {
