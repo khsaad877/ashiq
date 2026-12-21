@@ -14,7 +14,7 @@ const STORAGE_KEYS = {
   quranSurahsCache: "sakina_quran_surahs_v1",
   quranBookmark: "sakina_quran_bookmark_page",
   quranLastPage: "sakina_quran_last_page",
-  quranFontSize: "sakina_quran_font_size",
+  quranTheme: "sakina_mushaf_theme",
   quranReciter: "sakina_quran_reciter",
   prayerLocation: "sakina_prayer_location",
   prayerTracker: "sakina_prayer_tracker",
@@ -1222,23 +1222,23 @@ function initQuran() {
     renderBookmarkBar();
   });
 
-  // التحكم بحجم الخط
-  const ayahsContainer = document.getElementById("ayahsContainer");
-  let fontSize = Number(localStorage.getItem(STORAGE_KEYS.quranFontSize) || 1.5);
-  const applyFontSize = () => {
-    ayahsContainer.style.fontSize = `${fontSize}rem`;
-    localStorage.setItem(STORAGE_KEYS.quranFontSize, String(fontSize));
+  // التبديل بين الوضع الورقي الدافئ والوضع الليلي الداكن
+  const imageWrap = document.getElementById("mushafImageWrap");
+  const themeBtn = document.getElementById("mushafThemeToggleBtn");
+  let mushafTheme = localStorage.getItem(STORAGE_KEYS.quranTheme) || "warm";
+
+  const applyMushafTheme = () => {
+    const isDark = mushafTheme === "dark";
+    imageWrap.classList.toggle("theme-dark", isDark);
+    imageWrap.classList.toggle("theme-warm", !isDark);
+    themeBtn.textContent = isDark ? "ورقي دافئ" : "وضع ليلي داكن";
+    localStorage.setItem(STORAGE_KEYS.quranTheme, mushafTheme);
   };
-  applyFontSize();
+  applyMushafTheme();
 
-  document.getElementById("fontIncreaseBtn").addEventListener("click", () => {
-    fontSize = Math.min(2.3, +(fontSize + 0.15).toFixed(2));
-    applyFontSize();
-  });
-
-  document.getElementById("fontDecreaseBtn").addEventListener("click", () => {
-    fontSize = Math.max(1.1, +(fontSize - 0.15).toFixed(2));
-    applyFontSize();
+  themeBtn.addEventListener("click", () => {
+    mushafTheme = mushafTheme === "dark" ? "warm" : "dark";
+    applyMushafTheme();
   });
 
   // إكمال القراءة من الفاصل أو آخر صفحة
@@ -1387,7 +1387,38 @@ function renderSurahGrid() {
   });
 }
 
-async function openMushafPage(pageNumber) {
+function getPagePrimarySurahNumber(page) {
+  let surahNum = 1;
+  for (let i = 0; i < SURAH_START_PAGES.length; i++) {
+    if (SURAH_START_PAGES[i] <= page) {
+      surahNum = i + 1;
+    } else {
+      break;
+    }
+  }
+  return surahNum;
+}
+
+function getPageJuzNumber(page) {
+  let juzNum = 1;
+  for (let i = 0; i < JUZ_START_PAGES.length; i++) {
+    if (JUZ_START_PAGES[i] <= page) {
+      juzNum = i + 1;
+    } else {
+      break;
+    }
+  }
+  return juzNum;
+}
+
+function getMushafImageUrl(page, useFallback = false) {
+  const padded = String(page).padStart(3, "0");
+  return useFallback
+    ? `https://android.quran.com/data/width_1024/page${padded}.png`
+    : `https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/${padded}.png`;
+}
+
+function openMushafPage(pageNumber) {
   const safePage = Math.max(1, Math.min(604, Number(pageNumber) || 1));
   currentMushafPage = safePage;
   localStorage.setItem(STORAGE_KEYS.quranLastPage, String(safePage));
@@ -1397,72 +1428,48 @@ async function openMushafPage(pageNumber) {
   const listView = document.getElementById("surahListView");
   const readerView = document.getElementById("surahReaderView");
   const loadingEl = document.getElementById("readerLoading");
-  const container = document.getElementById("ayahsContainer");
+  const imgEl = document.getElementById("mushafPageImg");
 
   listView.classList.add("hidden");
   readerView.classList.remove("hidden");
-  container.innerHTML = "";
   loadingEl.classList.remove("hidden");
 
+  // تحديث رأس وتذييل الصفحة فوراً
+  const surahNum = getPagePrimarySurahNumber(safePage);
+  currentPagePrimarySurah = surahNum;
+  const surahObj = allSurahs.find((s) => s.number === surahNum);
+  document.getElementById("pageSurahHeader").textContent = surahObj ? surahObj.name : `سورة رقم ${surahNum}`;
+  document.getElementById("pageJuzHeader").textContent = `الجزء ${getPageJuzNumber(safePage)}`;
   document.getElementById("pageNumberFooter").textContent = `— صفحة ${safePage} من 604 —`;
   document.getElementById("prevPageBtn").disabled = safePage <= 1;
   document.getElementById("nextPageBtn").disabled = safePage >= 604;
 
-  try {
-    const res = await fetch(`https://api.alquran.cloud/v1/page/${safePage}/quran-uthmani`);
-    const json = await res.json();
+  // تحميل صورة صفحة المصحف عالية الدقة مع مصدر احتياطي تلقائي
+  imgEl.style.opacity = "0.25";
+  imgEl.dataset.fallbackTried = "0";
+  imgEl.onload = () => {
     loadingEl.classList.add("hidden");
-
-    if (!json || !json.data || !json.data.ayahs || json.data.ayahs.length === 0) {
-      container.textContent = "تعذر تحميل صفحة المصحف.";
-      return;
+    imgEl.style.opacity = "1";
+  };
+  imgEl.onerror = () => {
+    if (imgEl.dataset.fallbackTried === "0") {
+      imgEl.dataset.fallbackTried = "1";
+      imgEl.src = getMushafImageUrl(safePage, true);
+    } else {
+      loadingEl.textContent = "تعذر تحميل صورة الصفحة. تأكد من اتصالك بالإنترنت.";
     }
+  };
+  imgEl.alt = `صفحة ${safePage} من مصحف المدينة المنورة`;
+  imgEl.src = getMushafImageUrl(safePage, false);
 
-    const ayahs = json.data.ayahs;
-    const firstAyah = ayahs[0];
-    currentPagePrimarySurah = firstAyah.surah.number;
-
-    // أسماء السور في هذه الصفحة ورقم الجزء
-    const uniqueSurahs = [...new Set(ayahs.map((a) => a.surah.name))];
-    document.getElementById("pageSurahHeader").textContent = uniqueSurahs.join(" • ");
-    document.getElementById("pageJuzHeader").textContent = `الجزء ${firstAyah.juz}`;
-
-    const basmalahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
-
-    ayahs.forEach((ayah) => {
-      if (ayah.numberInSurah === 1) {
-        const divider = document.createElement("div");
-        divider.className = "mushaf-surah-divider";
-        divider.textContent = ayah.surah.name;
-        container.appendChild(divider);
-
-        if (ayah.surah.number !== 1 && ayah.surah.number !== 9) {
-          const bas = document.createElement("div");
-          bas.className = "mushaf-basmalah-inline";
-          bas.textContent = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ";
-          container.appendChild(bas);
-        }
-      }
-
-      let text = ayah.text;
-      if (ayah.surah.number !== 1 && ayah.numberInSurah === 1 && text.startsWith(basmalahPrefix)) {
-        text = text.slice(basmalahPrefix.length);
-      }
-
-      const span = document.createElement("span");
-      span.className = "ayah-span";
-      span.append(document.createTextNode(text));
-
-      const num = document.createElement("span");
-      num.className = "ayah-num";
-      num.textContent = ayah.numberInSurah;
-      span.appendChild(num);
-
-      container.appendChild(span);
-    });
-  } catch {
-    loadingEl.classList.add("hidden");
-    container.textContent = "حدث خطأ أثناء تحميل الصفحة. تأكد من اتصالك بالإنترنت.";
+  // تحميل مسبق للصفحة التالية والسابقة لتسريع التقليب
+  if (safePage < 604) {
+    const nextPreload = new Image();
+    nextPreload.src = getMushafImageUrl(safePage + 1, false);
+  }
+  if (safePage > 1) {
+    const prevPreload = new Image();
+    prevPreload.src = getMushafImageUrl(safePage - 1, false);
   }
 }
 

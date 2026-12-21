@@ -306,13 +306,12 @@
         <div id="surahGrid" class="surah-grid"></div>
       </div>
 
-      <!-- عرض المصحف الورقي (صفحات 1 - 604) -->
+      <!-- عرض المصحف الورقي (صور صفحات مصحف المدينة 1 - 604) -->
       <div id="surahReaderView" class="surah-reader-view hidden">
         <div class="reader-toolbar">
           <button id="backToSurahsBtn" class="btn btn-secondary btn-sm" type="button">← فهرس السور</button>
           <div class="reader-controls">
-            <button id="fontDecreaseBtn" class="btn btn-secondary btn-sm" type="button" aria-label="تصغير الخط">أ-</button>
-            <button id="fontIncreaseBtn" class="btn btn-secondary btn-sm" type="button" aria-label="تكبير الخط">أ+</button>
+            <button id="mushafThemeToggleBtn" class="btn btn-secondary btn-sm" type="button">وضع ليلي داكن</button>
             <button id="playCurrentSurahBtn" class="btn btn-primary btn-sm" type="button">استماع للسورة</button>
           </div>
         </div>
@@ -329,8 +328,10 @@
             <span id="pageJuzHeader" class="mushaf-top-juz">—</span>
           </div>
 
-          <div id="readerLoading" class="muted-text quran-status hidden">جاري تحميل الصفحة...</div>
-          <div id="ayahsContainer" class="mushaf-page-body"></div>
+          <div id="readerLoading" class="muted-text quran-status hidden">جاري تحميل صفحة المصحف...</div>
+          <div id="mushafImageWrap" class="mushaf-image-wrap theme-warm">
+            <img id="mushafPageImg" class="mushaf-page-img" alt="صفحة من مصحف المدينة المنورة" />
+          </div>
 
           <div class="mushaf-page-bottom">
             <span id="pageNumberFooter" class="mushaf-page-num">— 1 —</span>
