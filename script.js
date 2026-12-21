@@ -15,8 +15,55 @@ const STORAGE_KEYS = {
   quranBookmark: "sakina_quran_bookmark_page",
   quranLastPage: "sakina_quran_last_page",
   quranFontSize: "sakina_quran_font_size",
-  quranReciter: "sakina_quran_reciter"
+  quranReciter: "sakina_quran_reciter",
+  prayerLocation: "sakina_prayer_location",
+  prayerTracker: "sakina_prayer_tracker",
+  tasbihState: "sakina_tasbih_state",
+  tasbihCustomList: "sakina_tasbih_custom"
 };
+
+const ADHKAR_DATA = {
+  morning: [
+    { text: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مرة واحدة" },
+    { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ.", count: 1, note: "مرة واحدة" },
+    { text: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ.", count: 3, note: "3 مرات" },
+    { text: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ.", count: 3, note: "3 مرات" },
+    { text: "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ.", count: 7, note: "7 مرات — يكفيك الله ما أهمك" }
+  ],
+  evening: [
+    { text: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.", count: 1, note: "مرة واحدة" },
+    { text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ.", count: 1, note: "مرة واحدة" },
+    { text: "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ.", count: 3, note: "3 مرات" },
+    { text: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْجُبْنِ وَالْبُخْلِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ.", count: 3, note: "3 مرات" }
+  ],
+  afterPrayer: [
+    { text: "أَسْتَغْفِرُ اللَّهَ (ثلاثاً)، اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ.", count: 1, note: "بعد السلام مباشرة" },
+    { text: "سُبْحَانَ اللَّهِ.", count: 33, note: "33 مرة" },
+    { text: "الْحَمْدُ لِلَّهِ.", count: 33, note: "33 مرة" },
+    { text: "اللَّهُ أَكْبَرُ.", count: 33, note: "33 مرة" },
+    { text: "اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ.", count: 1, note: "مرة واحدة" }
+  ],
+  sleep: [
+    { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا.", count: 1, note: "عند النوم" },
+    { text: "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ.", count: 3, note: "3 مرات عند النوم" },
+    { text: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ.", count: 1, note: "عند الاستيقاظ" }
+  ],
+  calmDuas: [
+    { text: "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ.", count: 3, note: "دعوة ذي النون لتفريج الكرب" },
+    { text: "اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ... أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي.", count: 1, note: "دعاء الهم والحزن" },
+    { text: "اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَهَ إِلَّا أَنْتَ.", count: 3, note: "دعاء السكينة والتوكل" },
+    { text: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ.", count: 3, note: "3 مرات" }
+  ]
+};
+
+const DEFAULT_TASBIH_LIST = [
+  { id: "ts1", text: "أستغفر الله وأتوب إليه", target: 100 },
+  { id: "ts2", text: "سبحان الله", target: 33 },
+  { id: "ts3", text: "الحمد لله", target: 33 },
+  { id: "ts4", text: "الله أكبر", target: 33 },
+  { id: "ts5", text: "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير", target: 100 },
+  { id: "ts6", text: "اللهم صلّ وسلم على نبينا محمد", target: 100 }
+];
 
 // أرقام الصفحات الافتتاحية لكل سورة في مصحف المدينة (1 إلى 604)
 const SURAH_START_PAGES = [
@@ -1518,6 +1565,420 @@ function playDirectAudio(url, title, reciterName) {
   });
 }
 
+// =========================================
+// 8. الصلوات ومواقيت الأذان + الأذكار اليومية
+// =========================================
+let prayerTimingsData = null;
+let prayerCountdownInterval = null;
+let lastNotifiedPrayerKey = "";
+let activeAdhkarTab = "morning";
+let adhkarRemaining = {};
+
+const PRAYER_META = [
+  { key: "Fajr", name: "الفجر", trackable: true },
+  { key: "Sunrise", name: "الشروق", trackable: false },
+  { key: "Dhuhr", name: "الظهر", trackable: true },
+  { key: "Asr", name: "العصر", trackable: true },
+  { key: "Maghrib", name: "المغرب", trackable: true },
+  { key: "Isha", name: "العشاء", trackable: true }
+];
+
+function format12Hour(timeStr) {
+  if (!timeStr) return "—";
+  const clean = timeStr.split(" ")[0];
+  const [hStr, mStr] = clean.split(":");
+  let h = Number(hStr);
+  const suffix = h >= 12 ? "م" : "ص";
+  h = h % 12 || 12;
+  return `${h}:${mStr} ${suffix}`;
+}
+
+function getTodayDateKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function getPrayerTracker() {
+  const today = getTodayDateKey();
+  const saved = loadJSON(STORAGE_KEYS.prayerTracker, null);
+  if (!saved || saved.date !== today) {
+    const fresh = { date: today, done: {} };
+    saveJSON(STORAGE_KEYS.prayerTracker, fresh);
+    return fresh;
+  }
+  return saved;
+}
+
+function initPrayersAndAdhkar() {
+  const citySelect = document.getElementById("citySelect");
+  const gpsBtn = document.getElementById("detectLocationBtn");
+
+  const savedLoc = loadJSON(STORAGE_KEYS.prayerLocation, {
+    mode: "city",
+    city: "Makkah",
+    country: "Saudi Arabia"
+  });
+
+  if (savedLoc.mode === "city") {
+    const val = `${savedLoc.city}|${savedLoc.country}`;
+    if ([...citySelect.options].some((o) => o.value === val)) {
+      citySelect.value = val;
+    }
+  }
+
+  citySelect.addEventListener("change", () => {
+    const [city, country] = citySelect.value.split("|");
+    saveJSON(STORAGE_KEYS.prayerLocation, { mode: "city", city, country });
+    fetchPrayerTimes({ mode: "city", city, country });
+  });
+
+  gpsBtn.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showToast("المتصفح لا يدعم تحديد الموقع؛ يمكنك اختيار المدينة يدوياً.");
+      return;
+    }
+    showToast("جاري تحديد موقعك لجلب مواقيت الصلاة...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const loc = {
+          mode: "gps",
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        };
+        saveJSON(STORAGE_KEYS.prayerLocation, loc);
+        fetchPrayerTimes(loc);
+        showToast("تم تحديث مواقيت الصلاة حسب موقعك الحالي.");
+      },
+      () => {
+        showToast("تم استخدام مكة المكرمة افتراضياً؛ يمكنك اختيار مدينتك من القائمة.");
+      },
+      { timeout: 8000 }
+    );
+  });
+
+  fetchPrayerTimes(savedLoc);
+
+  // الأذكار اليومية
+  document.querySelectorAll(".adhkar-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".adhkar-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeAdhkarTab = tab.dataset.tab;
+      renderAdhkarList();
+    });
+  });
+
+  document.getElementById("resetAdhkarBtn").addEventListener("click", () => {
+    delete adhkarRemaining[activeAdhkarTab];
+    renderAdhkarList();
+    showToast("تمت إعادة تعيين أذكار هذا القسم.");
+  });
+
+  renderAdhkarList();
+}
+
+async function fetchPrayerTimes(loc) {
+  let url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(loc.city || "Makkah")}&country=${encodeURIComponent(loc.country || "Saudi Arabia")}&method=4`;
+  if (loc.mode === "gps" && loc.lat && loc.lng) {
+    url = `https://api.aladhan.com/v1/timings?latitude=${loc.lat}&longitude=${loc.lng}&method=4`;
+  }
+
+  try {
+    const res = await fetch(url);
+    const json = await res.json();
+    if (!json || !json.data || !json.data.timings) return;
+
+    prayerTimingsData = json.data.timings;
+    const hijri = json.data.date.hijri;
+    const greg = json.data.date.gregorian;
+    document.getElementById("hijriDateText").textContent = `${hijri.weekday.ar} ${hijri.day} ${hijri.month.ar} ${hijri.year} هـ`;
+    document.getElementById("gregorianDateText").textContent = `${greg.day} / ${greg.month.number} / ${greg.year} م`;
+
+    renderPrayersGrid();
+    startPrayerCountdown();
+  } catch {
+    document.getElementById("nextPrayerName").textContent = "تعذر جلب المواقيت";
+  }
+}
+
+function getPrayerDateObj(timeStr, dayOffset = 0) {
+  const clean = timeStr.split(" ")[0];
+  const [h, m] = clean.split(":").map(Number);
+  const d = new Date();
+  d.setDate(d.getDate() + dayOffset);
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
+function getNextAndCurrentPrayer() {
+  if (!prayerTimingsData) return { next: null, currentKey: null };
+  const now = new Date();
+  const list = PRAYER_META.map((p) => ({
+    ...p,
+    date: getPrayerDateObj(prayerTimingsData[p.key], 0)
+  }));
+
+  let next = list.find((p) => p.date > now);
+  let currentKey = "Isha";
+  if (next) {
+    const idx = list.indexOf(next);
+    currentKey = idx > 0 ? list[idx - 1].key : "Isha";
+  } else {
+    next = { ...PRAYER_META[0], date: getPrayerDateObj(prayerTimingsData.Fajr, 1) };
+    currentKey = "Isha";
+  }
+  return { next, currentKey };
+}
+
+function renderPrayersGrid() {
+  const grid = document.getElementById("prayersGrid");
+  if (!prayerTimingsData) return;
+
+  const tracker = getPrayerTracker();
+  const { currentKey } = getNextAndCurrentPrayer();
+  grid.innerHTML = "";
+
+  let doneCount = 0;
+
+  PRAYER_META.forEach((p) => {
+    const isPrayed = Boolean(tracker.done[p.key]);
+    if (p.trackable && isPrayed) doneCount++;
+
+    const box = document.createElement("div");
+    box.className = `prayer-box${currentKey === p.key ? " current" : ""}${isPrayed ? " prayed" : ""}`;
+
+    const top = document.createElement("div");
+    top.className = "prayer-box-top";
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "prayer-name";
+    nameEl.textContent = p.name;
+
+    const timeEl = document.createElement("span");
+    timeEl.className = "prayer-time";
+    timeEl.textContent = format12Hour(prayerTimingsData[p.key]);
+
+    top.append(nameEl, timeEl);
+    box.appendChild(top);
+
+    if (p.trackable) {
+      const label = document.createElement("label");
+      label.className = "prayer-check-label";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = isPrayed;
+      cb.addEventListener("change", () => {
+        const t = getPrayerTracker();
+        t.done[p.key] = cb.checked;
+        saveJSON(STORAGE_KEYS.prayerTracker, t);
+        renderPrayersGrid();
+        if (cb.checked) showToast(`تقبل الله منك صلاة ${p.name}.`);
+      });
+
+      const span = document.createElement("span");
+      span.textContent = isPrayed ? "تم الأداء ✓" : "تأكيد الأداء";
+
+      label.append(cb, span);
+      box.appendChild(label);
+    }
+
+    grid.appendChild(box);
+  });
+
+  document.getElementById("prayerTrackerBadge").textContent = `${doneCount} / 5 صلوات`;
+}
+
+function startPrayerCountdown() {
+  if (prayerCountdownInterval) clearInterval(prayerCountdownInterval);
+
+  const tick = () => {
+    const { next } = getNextAndCurrentPrayer();
+    if (!next) return;
+
+    document.getElementById("nextPrayerName").textContent = next.name;
+    document.getElementById("nextPrayerTime").textContent = format12Hour(prayerTimingsData[next.key]);
+
+    const diffSec = Math.max(0, Math.floor((next.date - new Date()) / 1000));
+    const h = Math.floor(diffSec / 3600);
+    const m = Math.floor((diffSec % 3600) / 60);
+    const s = diffSec % 60;
+    document.getElementById("nextPrayerCountdown").textContent =
+      `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+    if (diffSec === 0 && lastNotifiedPrayerKey !== `${getTodayDateKey()}_${next.key}`) {
+      lastNotifiedPrayerKey = `${getTodayDateKey()}_${next.key}`;
+      const msg = `حان الآن موعد أذان ${next.name}`;
+      showToast(msg);
+      sendSystemNotification("مواقيت الصلاة — عاشق", msg);
+      renderPrayersGrid();
+    }
+  };
+
+  tick();
+  prayerCountdownInterval = setInterval(tick, 1000);
+}
+
+function renderAdhkarList() {
+  const listEl = document.getElementById("adhkarList");
+  const items = ADHKAR_DATA[activeAdhkarTab] || [];
+  if (!adhkarRemaining[activeAdhkarTab]) {
+    adhkarRemaining[activeAdhkarTab] = items.map((i) => i.count);
+  }
+  const counts = adhkarRemaining[activeAdhkarTab];
+  listEl.innerHTML = "";
+
+  items.forEach((item, idx) => {
+    const rem = counts[idx];
+    const card = document.createElement("div");
+    card.className = `dhikr-card${rem === 0 ? " done" : ""}`;
+
+    const textEl = document.createElement("p");
+    textEl.className = "dhikr-text";
+    textEl.textContent = item.text;
+
+    const footer = document.createElement("div");
+    footer.className = "dhikr-footer";
+
+    const noteEl = document.createElement("span");
+    noteEl.textContent = item.note;
+
+    const pill = document.createElement("span");
+    pill.className = "dhikr-counter-pill";
+    pill.textContent = rem === 0 ? "مكتمل ✓" : `المتبقي: ${rem}`;
+
+    footer.append(noteEl, pill);
+    card.append(textEl, footer);
+
+    card.addEventListener("click", () => {
+      if (counts[idx] > 0) {
+        counts[idx]--;
+        if (navigator.vibrate) navigator.vibrate(12);
+        renderAdhkarList();
+      }
+    });
+
+    listEl.appendChild(card);
+  });
+}
+
+// =========================================
+// 9. المسبحة الإلكترونية
+// =========================================
+function initTasbih() {
+  const selectEl = document.getElementById("tasbihSelect");
+  const activeTextEl = document.getElementById("tasbihActiveText");
+  const countEl = document.getElementById("tasbihCurrentCount");
+  const targetLabelEl = document.getElementById("tasbihTargetLabel");
+  const totalBadgeEl = document.getElementById("tasbihTotalBadge");
+  const circleBtn = document.getElementById("tasbihCircleBtn");
+  const resetBtn = document.getElementById("tasbihResetBtn");
+  const continueBtn = document.getElementById("tasbihContinueBtn");
+  const customForm = document.getElementById("customTasbihForm");
+  const customText = document.getElementById("customTasbihText");
+  const customTarget = document.getElementById("customTasbihTarget");
+
+  const getAllItems = () => [
+    ...DEFAULT_TASBIH_LIST,
+    ...loadJSON(STORAGE_KEYS.tasbihCustomList, [])
+  ];
+
+  let state = loadJSON(STORAGE_KEYS.tasbihState, {
+    selectedId: "ts1",
+    currentCount: 0,
+    totalCount: 0
+  });
+
+  const saveState = () => saveJSON(STORAGE_KEYS.tasbihState, state);
+
+  const renderSelect = () => {
+    const items = getAllItems();
+    selectEl.innerHTML = "";
+    items.forEach((item) => {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = `${item.text} (${item.target})`;
+      selectEl.appendChild(opt);
+    });
+    if (items.some((i) => i.id === state.selectedId)) {
+      selectEl.value = state.selectedId;
+    } else {
+      state.selectedId = items[0].id;
+    }
+  };
+
+  const renderUI = () => {
+    const items = getAllItems();
+    const active = items.find((i) => i.id === state.selectedId) || items[0];
+    activeTextEl.textContent = active.text;
+    countEl.textContent = state.currentCount;
+    targetLabelEl.textContent = `الهدف: ${active.target}`;
+    totalBadgeEl.textContent = `الإجمالي: ${state.totalCount}`;
+  };
+
+  selectEl.addEventListener("change", () => {
+    state.selectedId = selectEl.value;
+    state.currentCount = 0;
+    saveState();
+    renderUI();
+  });
+
+  circleBtn.addEventListener("click", () => {
+    const items = getAllItems();
+    const active = items.find((i) => i.id === state.selectedId) || items[0];
+    state.currentCount++;
+    state.totalCount++;
+    saveState();
+    renderUI();
+
+    circleBtn.classList.remove("tap-pop");
+    void circleBtn.offsetWidth;
+    circleBtn.classList.add("tap-pop");
+    setTimeout(() => circleBtn.classList.remove("tap-pop"), 120);
+
+    if (state.currentCount === active.target) {
+      if (navigator.vibrate) navigator.vibrate([35, 50, 35]);
+      showToast(`أتممت الهدف (${active.target}) من الذكر! تقبل الله منك.`);
+    } else if (navigator.vibrate) {
+      navigator.vibrate(15);
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.currentCount = 0;
+    saveState();
+    renderUI();
+    showToast("تم تصفير العداد الحالي.");
+  });
+
+  continueBtn.addEventListener("click", () => {
+    showToast("يمكنك مواصلة التسبيح بحرية؛ مجموعك محفوظ تلقائياً.");
+  });
+
+  customForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const txt = customText.value.trim();
+    const tgt = Math.max(1, Number(customTarget.value) || 33);
+    if (!txt) return;
+
+    const customList = loadJSON(STORAGE_KEYS.tasbihCustomList, []);
+    const newItem = { id: "tsc_" + Date.now(), text: txt, target: tgt };
+    customList.push(newItem);
+    saveJSON(STORAGE_KEYS.tasbihCustomList, customList);
+
+    state.selectedId = newItem.id;
+    state.currentCount = 0;
+    saveState();
+
+    customText.value = "";
+    renderSelect();
+    renderUI();
+    showToast("تمت إضافة الذكر المخصص إلى المسبحة.");
+  });
+
+  renderSelect();
+  renderUI();
+}
+
 // تشغيل التطبيق عند جاهزية الصفحة
 document.addEventListener("DOMContentLoaded", () => {
   initDailyQuote();
@@ -1528,4 +1989,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initEmergencyModal();
   initNotifications();
   initQuran();
+  initPrayersAndAdhkar();
+  initTasbih();
 });

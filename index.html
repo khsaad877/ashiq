@@ -53,6 +53,8 @@
       <a href="#tasks-section" class="nav-pill">تشتيت وإنجاز</a>
       <a href="#quiz-section" class="nav-pill">مقياس التعلق</a>
       <a href="#quran-section" class="nav-pill">القرآن الكريم</a>
+      <a href="#prayers-section" class="nav-pill">الصلوات والأذكار</a>
+      <a href="#tasbih-section" class="nav-pill">المسبحة</a>
     </nav>
   </header>
 
@@ -342,6 +344,110 @@
           <button id="nextPageBtn" class="btn btn-gold btn-sm" type="button">الصفحة التالية ←</button>
         </div>
       </div>
+    </section>
+
+    <!-- 6. الصلوات والأذكار اليومية -->
+    <section id="prayers-section" class="card prayers-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">زاد اليوم وطمأنينة الروح</span>
+          <h2>الصلوات والأذكار اليومية</h2>
+        </div>
+        <span id="prayerTrackerBadge" class="status-badge">0 / 5 صلوات</span>
+      </div>
+
+      <!-- التاريخ الهجري والميلادي -->
+      <div class="dates-bar">
+        <span id="hijriDateText" class="date-hijri">—</span>
+        <span id="gregorianDateText" class="date-gregorian">—</span>
+      </div>
+
+      <!-- اختيار المدينة أو GPS -->
+      <div class="location-bar">
+        <select id="citySelect" class="text-input city-select" aria-label="اختيار المدينة">
+          <option value="Makkah|Saudi Arabia">مكة المكرمة (أم القرى)</option>
+          <option value="Madinah|Saudi Arabia">المدينة المنورة</option>
+          <option value="Riyadh|Saudi Arabia">الرياض</option>
+          <option value="Jeddah|Saudi Arabia">جدة</option>
+          <option value="Dammam|Saudi Arabia">الدمام</option>
+          <option value="Cairo|Egypt">القاهرة</option>
+          <option value="Dubai|United Arab Emirates">دبي</option>
+          <option value="Kuwait City|Kuwait">الكويت</option>
+          <option value="Doha|Qatar">الدوحة</option>
+          <option value="Amman|Jordan">عمّان</option>
+          <option value="Istanbul|Turkey">إسطنبول</option>
+        </select>
+        <button id="detectLocationBtn" class="btn btn-secondary btn-sm" type="button">موقعي (GPS)</button>
+      </div>
+
+      <!-- بطاقة الصلاة القادمة والعداد التنازلي -->
+      <div class="next-prayer-card">
+        <div class="next-prayer-meta">
+          <span class="next-prayer-label">الصلاة القادمة</span>
+          <strong id="nextPrayerName" class="next-prayer-name">—</strong>
+          <span id="nextPrayerTime" class="next-prayer-time">—</span>
+        </div>
+        <div class="next-prayer-countdown">
+          <span class="countdown-label">متبقي للأذان</span>
+          <span id="nextPrayerCountdown" class="countdown-digits">--:--:--</span>
+        </div>
+      </div>
+
+      <!-- شبكة المواقيت + تتبع أداء الصلوات -->
+      <div id="prayersGrid" class="prayers-grid"></div>
+
+      <!-- الأذكار اليومية -->
+      <div class="adhkar-block">
+        <div class="adhkar-header">
+          <h3>الأذكار اليومية</h3>
+          <button id="resetAdhkarBtn" class="btn-link" type="button">إعادة تعيين القسم</button>
+        </div>
+
+        <div class="adhkar-tabs" role="tablist" aria-label="أقسام الأذكار">
+          <button type="button" class="adhkar-tab active" data-tab="morning">أذكار الصباح</button>
+          <button type="button" class="adhkar-tab" data-tab="evening">أذكار المساء</button>
+          <button type="button" class="adhkar-tab" data-tab="afterPrayer">بعد الصلاة</button>
+          <button type="button" class="adhkar-tab" data-tab="sleep">النوم والاستيقاظ</button>
+          <button type="button" class="adhkar-tab" data-tab="calmDuas">أدعية الطمأنينة</button>
+        </div>
+
+        <div id="adhkarList" class="adhkar-list"></div>
+      </div>
+    </section>
+
+    <!-- 7. المسبحة الإلكترونية -->
+    <section id="tasbih-section" class="card tasbih-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">ذكرٌ يطمئن به القلب</span>
+          <h2>المسبحة الإلكترونية</h2>
+        </div>
+        <span id="tasbihTotalBadge" class="status-badge">الإجمالي: 0</span>
+      </div>
+
+      <div class="tasbih-selector-row">
+        <select id="tasbihSelect" class="text-input" aria-label="اختيار الذكر"></select>
+      </div>
+
+      <div class="tasbih-stage">
+        <p id="tasbihActiveText" class="tasbih-active-text">أستغفر الله وأتوب إليه</p>
+
+        <button id="tasbihCircleBtn" class="tasbih-circle-btn" type="button" aria-label="اضغط للتسبيح">
+          <span id="tasbihCurrentCount" class="tasbih-count-num">0</span>
+          <span id="tasbihTargetLabel" class="tasbih-target-label">الهدف: 100</span>
+        </button>
+
+        <div class="tasbih-actions">
+          <button id="tasbihResetBtn" class="btn btn-secondary btn-sm" type="button">تصفير العداد الحالي</button>
+          <button id="tasbihContinueBtn" class="btn btn-gold btn-sm" type="button">مواصلة</button>
+        </div>
+      </div>
+
+      <form id="customTasbihForm" class="custom-tasbih-form">
+        <input id="customTasbihText" type="text" class="text-input" placeholder="أضف ذكراً مخصصاً..." maxlength="90" autocomplete="off" />
+        <input id="customTasbihTarget" type="number" min="1" max="10000" value="33" class="text-input tasbih-target-input" aria-label="الهدف" />
+        <button class="btn btn-secondary btn-sm" type="submit">إضافة</button>
+      </form>
     </section>
   </main>
 

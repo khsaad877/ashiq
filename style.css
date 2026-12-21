@@ -1616,6 +1616,354 @@ body.has-audio-bar {
   height: 4px;
 }
 
+/* =========================================
+   6. الصلوات والأذكار اليومية
+   ========================================= */
+.dates-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 0.86rem;
+}
+
+.date-hijri {
+  color: var(--accent-gold);
+  font-weight: 600;
+}
+
+.date-gregorian {
+  color: var(--text-secondary);
+}
+
+.location-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.city-select {
+  cursor: pointer;
+}
+
+.next-prayer-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(212, 175, 118, 0.14), rgba(107, 155, 210, 0.12));
+  border: 1px solid rgba(212, 175, 118, 0.35);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+.next-prayer-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.next-prayer-label,
+.countdown-label {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.next-prayer-name {
+  font-size: 1.25rem;
+  color: var(--accent-gold);
+}
+
+.next-prayer-time {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+}
+
+.next-prayer-countdown {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.countdown-digits {
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.prayers-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+@media (min-width: 560px) {
+  .prayers-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.prayer-box {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: var(--transition);
+}
+
+.prayer-box.current {
+  border-color: rgba(212, 175, 118, 0.55);
+  background: rgba(212, 175, 118, 0.08);
+}
+
+.prayer-box-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.prayer-name {
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.prayer-time {
+  font-size: 0.9rem;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+.prayer-check-label input[type="checkbox"] {
+  accent-color: var(--accent-success);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.prayer-box.prayed {
+  border-color: rgba(111, 184, 156, 0.35);
+}
+
+/* الأذكار اليومية */
+.adhkar-block {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 18px;
+}
+
+.adhkar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.adhkar-header h3 {
+  font-size: 1.06rem;
+  color: var(--accent-gold);
+}
+
+.adhkar-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 12px;
+  scrollbar-width: none;
+}
+
+.adhkar-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.adhkar-tab {
+  white-space: nowrap;
+  background: var(--bg-input);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.adhkar-tab.active {
+  background: var(--accent-gold-soft);
+  color: var(--accent-gold);
+  border-color: rgba(212, 175, 118, 0.4);
+}
+
+.adhkar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dhikr-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+
+.dhikr-card:hover {
+  border-color: rgba(212, 175, 118, 0.35);
+}
+
+.dhikr-card:active {
+  transform: scale(0.99);
+}
+
+.dhikr-card.done {
+  border-color: rgba(111, 184, 156, 0.4);
+  background: rgba(111, 184, 156, 0.08);
+  opacity: 0.78;
+}
+
+.dhikr-text {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.2rem;
+  line-height: 1.95;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.dhikr-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.dhikr-counter-pill {
+  background: var(--accent-gold-soft);
+  color: var(--accent-gold);
+  border: 1px solid rgba(212, 175, 118, 0.35);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.dhikr-card.done .dhikr-counter-pill {
+  background: rgba(111, 184, 156, 0.18);
+  color: var(--accent-success);
+  border-color: rgba(111, 184, 156, 0.4);
+}
+
+/* =========================================
+   7. المسبحة الإلكترونية
+   ========================================= */
+.tasbih-selector-row {
+  margin-bottom: 18px;
+}
+
+.tasbih-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 6px 18px;
+  gap: 16px;
+}
+
+.tasbih-active-text {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.35rem;
+  color: var(--accent-gold);
+  line-height: 1.8;
+  max-width: 520px;
+}
+
+.tasbih-circle-btn {
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(212, 175, 118, 0.24), rgba(17, 24, 39, 0.95) 70%);
+  border: 2px solid rgba(212, 175, 118, 0.55);
+  box-shadow: 0 0 32px rgba(212, 175, 118, 0.14), inset 0 0 24px rgba(107, 155, 210, 0.12);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.1s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tasbih-circle-btn:active,
+.tasbih-circle-btn.tap-pop {
+  transform: scale(0.94);
+  box-shadow: 0 0 42px rgba(212, 175, 118, 0.34);
+  border-color: var(--accent-gold);
+}
+
+.tasbih-count-num {
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.tasbih-target-label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+
+.tasbih-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.custom-tasbih-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 14px;
+}
+
+.tasbih-target-input {
+  width: 82px;
+  flex: 0 0 82px;
+  text-align: center;
+}
+
 /* تحسين الشاشات الأكبر */
 @media (min-width: 640px) {
   .card {
