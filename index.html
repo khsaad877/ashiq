@@ -36,34 +36,24 @@
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
             <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
           </svg>
-          <span class="bell-label">تذكيرات</span>
           <span id="notifStatusDot" class="notif-dot hidden" aria-hidden="true"></span>
         </button>
 
         <button id="openEmergencyBtn" class="btn-emergency" type="button" aria-label="زر الطوارئ لا تتصل">
           <span class="pulse-ring" aria-hidden="true"></span>
-          <span>لا تتصل / طوارئ</span>
+          <span>لا تتصل</span>
         </button>
       </div>
     </div>
-
-    <nav class="quick-nav container" aria-label="التنقل السريع">
-      <a href="#counter-section" class="nav-pill">عداد التعافي</a>
-      <a href="#vent-section" class="nav-pill">رسائل لن تُرسل</a>
-      <a href="#tasks-section" class="nav-pill">تشتيت وإنجاز</a>
-      <a href="#quiz-section" class="nav-pill">مقياس التعلق</a>
-      <a href="#quran-section" class="nav-pill">القرآن الكريم</a>
-      <a href="#prayers-section" class="nav-pill">الصلوات والأذكار</a>
-      <a href="#tasbih-section" class="nav-pill">المسبحة</a>
-      <a href="#private-audio-section" class="nav-pill">صوتيات خاصة</a>
-    </nav>
   </header>
 
   <main class="container main-content">
-    <!-- مقدمة أدبية هادئة -->
-    <section class="intro-quote" aria-label="رسالة اليوم">
-      <p id="dailyQuote" class="quote-text">«أنت لا تفقد شخصاً حين تبتعد، أنت تستعيد نفسك التي تبعثرت في انتظاره.»</p>
-    </section>
+    <!-- ==================== 1. تبويب الرئيسية ==================== -->
+    <div id="tab-home" class="tab-view">
+      <!-- مقدمة أدبية هادئة -->
+      <section class="intro-quote" aria-label="رسالة اليوم">
+        <p id="dailyQuote" class="quote-text">«أنت لا تفقد شخصاً حين تبتعد، أنت تستعيد نفسك التي تبعثرت في انتظاره.»</p>
+      </section>
 
     <!-- 1. عداد أيام التعافي -->
     <section id="counter-section" class="card counter-card">
@@ -120,8 +110,271 @@
       </div>
     </section>
 
-    <!-- 2. مساحة التفريغ (رسائل لن تُرسل) -->
-    <section id="vent-section" class="card vent-card">
+    <!-- رادار المزاج اليومي (في الرئيسية) -->
+    <section id="mood-radar-section" class="card mood-card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">وعي بالمشاعر</span>
+          <h2>رادار المزاج اليومي</h2>
+        </div>
+        <span id="moodTodayBadge" class="status-badge">سجّل مزاجك</span>
+      </div>
+
+      <div class="mood-picker" role="group" aria-label="اختر مزاجك اليوم">
+        <button type="button" class="mood-btn" data-mood="strong" data-score="5" data-label="قوي">💪<span>قوي</span></button>
+        <button type="button" class="mood-btn" data-mood="calm" data-score="4" data-label="رايق">😌<span>رايق</span></button>
+        <button type="button" class="mood-btn" data-mood="normal" data-score="3" data-label="عادي">😐<span>عادي</span></button>
+        <button type="button" class="mood-btn" data-mood="nostalgic" data-score="2" data-label="حنين">🥀<span>حنين</span></button>
+        <button type="button" class="mood-btn" data-mood="down" data-score="1" data-label="متعكر">🌧️<span>متعكر</span></button>
+      </div>
+
+      <form id="moodNoteForm" class="mood-note-form">
+        <input id="moodNoteInput" type="text" class="text-input" placeholder="كلمة اختيارية عن السبب..." maxlength="60" autocomplete="off" />
+        <button class="btn btn-gold btn-sm" type="submit">حفظ اليوم</button>
+      </form>
+
+      <div class="mood-chart-wrap">
+        <div class="mood-chart-head">
+          <span>تطور المزاج (آخر 7 أيام)</span>
+        </div>
+        <div id="moodChartBars" class="mood-chart-bars"></div>
+      </div>
+    </section>
+
+    <!-- وصول سريع لأبرز الأدوات من الرئيسية -->
+    <section class="home-quick-grid" aria-label="وصول سريع">
+      <button type="button" class="quick-shortcut-card" data-open-tool="tool-court">
+        <span class="shortcut-icon">⚖️</span>
+        <span>محكمة العقل</span>
+      </button>
+      <button type="button" class="quick-shortcut-card" data-open-tool="tool-distract">
+        <span class="shortcut-icon">🧩</span>
+        <span>مُشتّت فوري</span>
+      </button>
+      <button type="button" class="quick-shortcut-card" data-open-tool="tool-silence">
+        <span class="shortcut-icon">🌧️</span>
+        <span>مؤقت الصمت</span>
+      </button>
+      <button type="button" class="quick-shortcut-card" data-open-tool="tool-capsules">
+        <span class="shortcut-icon">💊</span>
+        <span>الكبسولات</span>
+      </button>
+    </section>
+    </div>
+
+    <!-- ==================== 2. تبويب أدواتي ==================== -->
+    <div id="tab-tools" class="tab-view hidden">
+      <div id="toolsHubView" class="tools-hub">
+        <div class="section-intro-head">
+          <h2>أدواتي للتعافي</h2>
+          <p class="muted-text">اختر الأداة التي تحتاجها الآن في مساحة هادئة ومستقلة.</p>
+        </div>
+
+        <div class="tools-grid">
+          <button type="button" class="tool-tile" data-tool="tool-mailbox">
+            <span class="tool-tile-icon">✉️</span>
+            <strong>البريد المستقبلي</strong>
+            <small>رسالة لنفسك تُفتح لاحقاً</small>
+            <span id="mailboxReadyDot" class="tile-badge hidden">جاهزة للفتح!</span>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="tool-timemachine">
+            <span class="tool-tile-icon">⏳</span>
+            <strong>آلة الزمن 90 يوم</strong>
+            <small>رؤيتك وهدفك بعد التعافي</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="tool-court">
+            <span class="tool-tile-icon">⚖️</span>
+            <strong>محكمة العقل</strong>
+            <small>3 أسئلة لكسر الوهم</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="tool-distract">
+            <span class="tool-tile-icon">🧩</span>
+            <strong>مُشتّت فوري</strong>
+            <small>لعبة ذاكرة 3 دقائق</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="tool-silence">
+            <span class="tool-tile-icon">🌧️</span>
+            <strong>مؤقت الصمت</strong>
+            <small>راحة من الجوال + مطر</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="tool-capsules">
+            <span class="tool-tile-icon">✨</span>
+            <strong>مكتبة الكبسولات</strong>
+            <small>بطاقات قَلْب أدبية</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="vent-section">
+            <span class="tool-tile-icon">🔥</span>
+            <strong>رسائل لن تُرسل</strong>
+            <small>تفريغ وتبخير المشاعر</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="tasks-section">
+            <span class="tool-tile-icon">✅</span>
+            <strong>إنجاز وتشتيت</strong>
+            <small>مهامك اليومية البسيطة</small>
+          </button>
+
+          <button type="button" class="tool-tile" data-tool="quiz-section">
+            <span class="tool-tile-icon">🧭</span>
+            <strong>مقياس التعلق</strong>
+            <small>اعرف مرحلتك الحالية</small>
+          </button>
+        </div>
+      </div>
+
+      <div id="toolBackBar" class="tool-back-bar hidden">
+        <button id="backToToolsBtn" class="btn btn-secondary btn-sm" type="button">→ رجوع إلى أدواتي</button>
+      </div>
+
+      <!-- أداة 1: صندوق البريد المستقبلي -->
+      <section id="tool-mailbox" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">رسالة للغد</span>
+            <h2>صندوق البريد المستقبلي</h2>
+          </div>
+        </div>
+        <p class="section-desc">اكتب رسالة صادقة لنفسك المستقبلية، واختر موعد فتحها. ستبقى مقفلة حتى يحين وقتها.</p>
+
+        <form id="mailboxForm" class="stack-form">
+          <textarea id="mailboxInput" class="vent-textarea" rows="4" placeholder="عزيزي أنا في المستقبل..."></textarea>
+          <div class="mailbox-controls">
+            <select id="mailboxDuration" class="text-input">
+              <option value="7">تُفتح بعد أسبوع (7 أيام)</option>
+              <option value="30">تُفتح بعد شهر (30 يوماً)</option>
+              <option value="90">تُفتح بعد 3 شهور (90 يوماً)</option>
+            </select>
+            <button type="submit" class="btn btn-gold">إقفال الرسالة</button>
+          </div>
+        </form>
+
+        <div id="mailboxList" class="mailbox-list"></div>
+      </section>
+
+      <!-- أداة 2: آلة الزمن (يومك بعد 90 يوماً) -->
+      <section id="tool-timemachine" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">رؤية واضحة</span>
+            <h2>آلة الزمن • يومك بعد 90 يوماً</h2>
+          </div>
+        </div>
+        <p class="section-desc">صف حياتك، هدوءك، وإنجازك بعد 90 يوماً من التعافي. اجعلها بطاقة عهد مع نفسك.</p>
+
+        <form id="timeMachineForm" class="stack-form">
+          <textarea id="timeMachineInput" class="vent-textarea" rows="4" placeholder="بعد 90 يوماً سأكون قد استعدت هدوئي، أنام بسلام، وأركز على..."></textarea>
+          <button type="submit" class="btn btn-gold">إنشاء بطاقة العهد (90 يوماً)</button>
+        </form>
+
+        <div id="timeMachineCard" class="luxury-pledge-card hidden">
+          <div class="pledge-eyebrow">عهد التعافي • 90 يوماً</div>
+          <p id="pledgeGoalText" class="pledge-text"></p>
+          <div class="pledge-dates">
+            <span id="pledgeStartDate"></span>
+            <span id="pledgeEndDate"></span>
+          </div>
+          <div class="pledge-actions">
+            <button id="copyPledgeBtn" class="btn btn-secondary btn-sm" type="button">نسخ البطاقة</button>
+            <button id="editPledgeBtn" class="btn-link" type="button">تعديل الهدف</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- أداة 3: محكمة العقل (كسر الوهم) -->
+      <section id="tool-court" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">مواجهة الواقع</span>
+            <h2>محكمة العقل (كسر الوهم)</h2>
+          </div>
+        </div>
+        <p class="section-desc">أجب بصدق على 3 أسئلة سريعة عندما يلمّع عقلك الذكريات ويخفي الحقيقة.</p>
+
+        <form id="mindCourtForm" class="stack-form">
+          <label class="setting-label" for="courtQ1">1. وش الموقف اللي حنّيت له الحين؟</label>
+          <input id="courtQ1" type="text" class="text-input" placeholder="مثلاً: مكالمات آخر الليل أو اهتمامهم بالبداية..." required />
+
+          <label class="setting-label" for="courtQ2">2. هل أنت مشتاق للشخص فعلاً ولا لإحساسك وقتها؟</label>
+          <select id="courtQ2" class="text-input">
+            <option value="feeling">مشتاق لإحساس الأمان والاهتمام وقتها</option>
+            <option value="habit">مشتاق للعادة وملء الفراغ فقط</option>
+            <option value="person">أشعر أنني مشتاق للشخص نفسه</option>
+          </select>
+
+          <label class="setting-label" for="courtQ3">3. وش آخر شيء زعّلك منه أو أذاك؟</label>
+          <input id="courtQ3" type="text" class="text-input" placeholder="اكتب الحقيقة بدون تجميل..." required />
+
+          <button type="submit" class="btn btn-primary">إصدار حكم العقل</button>
+        </form>
+
+        <div id="mindCourtVerdict" class="verdict-box hidden"></div>
+      </section>
+
+      <!-- أداة 4: مُشتّت فوري (لعبة ذاكرة 3 دقائق) -->
+      <section id="tool-distract" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">كسر لحظة الضعف</span>
+            <h2>مُشتّت فوري</h2>
+          </div>
+          <span id="distractTimerBadge" class="status-badge">03:00</span>
+        </div>
+        <p class="section-desc">طابق البطاقات المتشابهة خلال 3 دقائق لإخراج عقلك فوراً من دائرة التفكير.</p>
+
+        <div id="memoryGrid" class="memory-grid"></div>
+        <div class="distract-footer">
+          <span id="memoryMovesText" class="muted-text">المحاولات: 0</span>
+          <button id="restartMemoryBtn" class="btn btn-secondary btn-sm" type="button">جولة جديدة</button>
+        </div>
+      </section>
+
+      <!-- أداة 5: مؤقت الصمت + مطر هادئ -->
+      <section id="tool-silence" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">راحة من الجوال</span>
+            <h2>مؤقت الصمت</h2>
+          </div>
+        </div>
+        <p class="section-desc">اترك الجوال جانباً لبضع دقائق واستمع لصوت المطر الهادئ لتصفية ذهنك.</p>
+
+        <div class="silence-presets">
+          <button type="button" class="filter-pill active" data-mins="15">15 دقيقة</button>
+          <button type="button" class="filter-pill" data-mins="30">30 دقيقة</button>
+          <button type="button" class="filter-pill" data-mins="60">60 دقيقة</button>
+        </div>
+
+        <div class="silence-ring-wrap">
+          <div id="silenceRing" class="silence-ring">
+            <span id="silenceTimeDisplay" class="silence-digits">15:00</span>
+          </div>
+        </div>
+
+        <div class="silence-actions">
+          <button id="silenceStartBtn" class="btn btn-primary" type="button">ابدأ الصمت</button>
+          <button id="silenceRainBtn" class="btn btn-gold" type="button">صوت المطر: متوقف</button>
+        </div>
+      </section>
+
+      <!-- أداة 6: مكتبة الكبسولات (بطاقات قَلْب 3D) -->
+      <section id="tool-capsules" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">اضغط على البطاقة لقلبها</span>
+            <h2>مكتبة الكبسولات</h2>
+          </div>
+        </div>
+        <div id="capsulesGrid" class="capsules-grid"></div>
+      </section>
+
+      <!-- 2. مساحة التفريغ (رسائل لن تُرسل) -->
+      <section id="vent-section" class="card vent-card tool-panel hidden">
       <div class="card-header">
         <div>
           <span class="eyebrow">تفريغ آمن</span>
@@ -163,7 +416,7 @@
     </section>
 
     <!-- 3. قائمة التشتيت والإنجاز اليومي -->
-    <section id="tasks-section" class="card tasks-card">
+    <section id="tasks-section" class="card tasks-card tool-panel hidden">
       <div class="card-header">
         <div>
           <span class="eyebrow">استعادة اليوم</span>
@@ -196,7 +449,7 @@
     </section>
 
     <!-- 4. اختبار مقياس التعلق -->
-    <section id="quiz-section" class="card quiz-card">
+    <section id="quiz-section" class="card quiz-card tool-panel hidden">
       <div class="card-header">
         <div>
           <span class="eyebrow">وعي بالذات</span>
@@ -228,7 +481,10 @@
         </div>
       </div>
     </section>
+    </div>
 
+    <!-- ==================== 3. تبويب المصحف ==================== -->
+    <div id="tab-quran" class="tab-view hidden">
     <!-- 5. المصحف الصوتي والقرآن الكريم -->
     <section id="quran-section" class="card quran-card">
       <div class="card-header quran-header">
@@ -347,7 +603,10 @@
         </div>
       </div>
     </section>
+    </div>
 
+    <!-- ==================== 4. تبويب الصلاة والأذكار ==================== -->
+    <div id="tab-worship" class="tab-view hidden">
     <!-- 6. الصلوات والأذكار اليومية -->
     <section id="prayers-section" class="card prayers-card">
       <div class="card-header">
@@ -451,7 +710,10 @@
         <button class="btn btn-secondary btn-sm" type="submit">إضافة</button>
       </form>
     </section>
+    </div>
 
+    <!-- ==================== 5. تبويب خاص ==================== -->
+    <div id="tab-private" class="tab-view hidden">
     <!-- 8. صوتيات خاصة لك -->
     <section id="private-audio-section" class="card private-audio-card">
       <div class="card-header">
@@ -462,7 +724,44 @@
       </div>
       <div id="privateAudioList" class="private-audio-list"></div>
     </section>
+
+    <!-- بطاقة إعدادات التذكيرات -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <span class="eyebrow">تخصيص</span>
+          <h2>إعدادات الإشعارات والتذكيرات</h2>
+        </div>
+      </div>
+      <p class="section-desc">فعّل تذكيرات التعافي الليلية ورسائل التثبيت اليومية على جهازك.</p>
+      <button id="openNotifFromPrivateBtn" class="btn btn-primary" type="button">فتح إعدادات التذكيرات</button>
+    </section>
+    </div>
   </main>
+
+  <!-- شريط التنقل السفلي الثابت (5 تبويبات) -->
+  <nav id="bottomNav" class="bottom-nav" aria-label="التنقل الرئيسي">
+    <button type="button" class="bottom-nav-item active" data-tab="tab-home">
+      <span class="bn-icon">🏠</span>
+      <span class="bn-label">الرئيسية</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tab-tools">
+      <span class="bn-icon">🧰</span>
+      <span class="bn-label">أدواتي</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tab-quran">
+      <span class="bn-icon">📖</span>
+      <span class="bn-label">المصحف</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tab-worship">
+      <span class="bn-icon">🕌</span>
+      <span class="bn-label">الصلاة</span>
+    </button>
+    <button type="button" class="bottom-nav-item" data-tab="tab-private">
+      <span class="bn-icon">🎧</span>
+      <span class="bn-label">خاص</span>
+    </button>
+  </nav>
 
   <footer class="site-footer container">
     <p>كل بياناتك محفوظة محلياً على جهازك فقط ولا تُرسل لأي خادم. خذ وقتك.. التعافي ليس سباقاً.</p>
@@ -623,5 +922,6 @@
   </div>
 
   <script src="script.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>
