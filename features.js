@@ -599,7 +599,7 @@ function initSermonsSection() {
   const pauseResumeBtn = document.getElementById("speechPauseResumeBtn");
   const stopBtn = document.getElementById("speechStopBtn");
 
-  // مشغل البودكاست الصوتي الداخلي
+  // مشغل البودكاست والفيديو الداخلي الاحترافي (MP3 + YouTube IFrame API)
   const podPlayerBox = document.getElementById("podcastPlayerBox");
   const podAudio = document.getElementById("podcastAudioEl");
   const podTitleEl = document.getElementById("podPlayerTitle");
@@ -608,10 +608,16 @@ function initSermonsSection() {
   const podRewindBtn = document.getElementById("podRewindBtn");
   const podForwardBtn = document.getElementById("podForwardBtn");
   const podSpeedBtn = document.getElementById("podSpeedBtn");
+  const podMuteBtn = document.getElementById("podMuteBtn");
+  const podVolumeBar = document.getElementById("podVolumeBar");
+  const podSleepSelect = document.getElementById("podSleepSelect");
+  const podFullscreenBtn = document.getElementById("podFullscreenBtn");
+  const podMiniToggleBtn = document.getElementById("podMiniToggleBtn");
   const podCloseBtn = document.getElementById("podCloseBtn");
   const podSeekBar = document.getElementById("podSeekBar");
   const podCurrEl = document.getElementById("podCurrentTime");
   const podDurEl = document.getElementById("podDuration");
+  const podYtWrap = document.getElementById("podYtWrap");
 
   let activeTab = "podcast";
   let activeShowFilter = "all";
@@ -620,20 +626,60 @@ function initSermonsSection() {
   let lastGeneratedAi = null;
   let livePodcastEpisodes = [...SERMONS_LIBRARY.podcast];
   let currentPodId = null;
-  const speeds = [1, 1.25, 1.5];
+  let podMode = "audio"; // "audio" | "youtube"
+  let ytPlayer = null;
+  let ytPollInterval = null;
+  let sleepTimerTimeout = null;
+  const speeds = [1, 1.25, 1.5, 2];
   let speedIdx = 0;
 
+  function savePodPosition(sec) {
+    if (!currentPodId || !Number.isFinite(sec)) return;
+    const pos = loadJSON(NEW_KEYS.podcastPositions, {});
+    pos[currentPodId] = Math.floor(sec);
+    saveJSON(NEW_KEYS.podcastPositions, pos);
+  }
+
+  function stopYouTubePolling() {
+    if (ytPollInterval) {
+      clearInterval(ytPollInterval);
+      ytPollInterval = null;
+    }
+  }
+
+  function startYouTubePolling() {
+    stopYouTubePolling();
+    ytPollInterval = setInterval(() => {
+      if (podMode !== "youtube" || !ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+      const cur = ytPlayer.getCurrentTime() || 0;
+      const dur = ytPlayer.getDuration() || 0;
+      podCurrEl.textContent = formatAudioTime(cur);
+      if (dur > 0) {
+        podDurEl.textContent = formatAudioTime(dur);
+        podSeekBar.value = String(Math.floor((cur / dur) * 100));
+      }
+      if (Math.floor(cur) % 3 === 0) savePodPosition(cur);
+    }, 1000);
+  }
+
   function playPodcastMp3(item) {
+    stopYouTubePolling();
+    if (ytPlayer && typeof ytPlayer.pauseVideo === "function") ytPlayer.pauseVideo();
+    podYtWrap.classList.add("hidden");
+    podFullscreenBtn.classList.add("hidden");
+
+    podMode = "audio";
     currentPodId = item.id;
     podTitleEl.textContent = item.title;
     podShowEl.textContent = item.category;
-    podPlayerBox.classList.remove("hidden");
+    podPlayerBox.classList.remove("hidden", "is-mini");
 
     const positions = loadJSON(NEW_KEYS.podcastPositions, {});
     const savedSec = positions[item.id] || 0;
 
     podAudio.src = item.audioUrl;
     podAudio.playbackRate = speeds[speedIdx];
+    podAudio.volume = Number(podVolumeBar.value) / 100;
     podAudio.onloadedmetadata = () => {
       podDurEl.textContent = formatAudioTime(podAudio.duration);
       if (savedSec > 5 && savedSec < podAudio.duration - 5) {
@@ -641,45 +687,179 @@ function initSermonsSection() {
       }
     };
     podAudio.play().catch(() => {
-      showToast("اضغط تشغيل في المشغل لبدء الحلقة.");
+      showToast("اضغط على زر التشغيل لبدء الحلقة.");
     });
   }
 
+  function playPodcastYouTube(item) {
+    podAudio.pause();
+    podMode = "youtube";
+    currentPodId = item.id;
+    podTitleEl.textContent = item.title;
+    podShowEl.textContent = item.category;
+    podPlayerBox.classList.remove("hidden", "is-mini");
+    podYtWrap.classList.remove("hidden");
+    podFullscreenBtn.classList.remove("hidden");
+
+    const positions = loadJSON(NEW_KEYS.podcastPositions, {});
+    const savedSec = positions[item.id] || 0;
+
+    const mountPlayer = () => {
+      if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+        ytPlayer.loadVideoById({ videoId: item.youtubeId, startSeconds: savedSec });
+        ytPlayer.setPlaybackRate(speeds[speedIdx]);
+        startYouTubePolling();
+        return;
+      }
+      ytPlayer = new window.YT.Player("podYtPlayerMount", {
+        host: "https://www.youtube-nocookie.com",
+        videoId: item.youtubeId,
+        playerVars: {
+          controls: 1,
+          playsinline: 1,
+          enablejsapi: 1,
+          rel: 0,
+          start: savedSec
+        },
+        events: {
+          onReady: (e) => {
+            e.target.setVolume(Number(podVolumeBar.value));
+            e.target.setPlaybackRate(speeds[speedIdx]);
+            e.target.playVideo();
+            startYouTubePolling();
+          },
+          onStateChange: (e) => {
+            podPlayPauseBtn.textContent = e.data === 1 ? "⏸" : "▶";
+          }
+        }
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      mountPlayer();
+    } else {
+      window.onYouTubeIframeAPIReady = mountPlayer;
+      showToast("جاري تجهيز مشغل الفيديو...");
+    }
+  }
+
   podPlayPauseBtn.addEventListener("click", () => {
-    if (podAudio.paused) podAudio.play().catch(() => {});
-    else podAudio.pause();
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.getPlayerState === "function") {
+      if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo();
+      else ytPlayer.playVideo();
+    } else {
+      if (podAudio.paused) podAudio.play().catch(() => {});
+      else podAudio.pause();
+    }
   });
+
   podRewindBtn.addEventListener("click", () => {
-    podAudio.currentTime = Math.max(0, podAudio.currentTime - 15);
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+      ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 15), true);
+    } else {
+      podAudio.currentTime = Math.max(0, podAudio.currentTime - 15);
+    }
   });
+
   podForwardBtn.addEventListener("click", () => {
-    podAudio.currentTime = Math.min(podAudio.duration || 0, podAudio.currentTime + 15);
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.getCurrentTime === "function") {
+      ytPlayer.seekTo(Math.min(ytPlayer.getDuration() || 0, ytPlayer.getCurrentTime() + 15), true);
+    } else {
+      podAudio.currentTime = Math.min(podAudio.duration || 0, podAudio.currentTime + 15);
+    }
   });
+
   podSpeedBtn.addEventListener("click", () => {
     speedIdx = (speedIdx + 1) % speeds.length;
-    podAudio.playbackRate = speeds[speedIdx];
-    podSpeedBtn.textContent = `${speeds[speedIdx]}x`;
+    const rate = speeds[speedIdx];
+    podSpeedBtn.textContent = `${rate}x`;
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.setPlaybackRate === "function") {
+      ytPlayer.setPlaybackRate(rate);
+    } else {
+      podAudio.playbackRate = rate;
+    }
   });
+
+  podMuteBtn.addEventListener("click", () => {
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.isMuted === "function") {
+      if (ytPlayer.isMuted()) {
+        ytPlayer.unMute();
+        podMuteBtn.textContent = "🔊";
+      } else {
+        ytPlayer.mute();
+        podMuteBtn.textContent = "🔇";
+      }
+    } else {
+      podAudio.muted = !podAudio.muted;
+      podMuteBtn.textContent = podAudio.muted ? "🔇" : "🔊";
+    }
+  });
+
+  podVolumeBar.addEventListener("input", () => {
+    const val = Number(podVolumeBar.value);
+    podMuteBtn.textContent = val === 0 ? "🔇" : "🔊";
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.setVolume === "function") {
+      ytPlayer.setVolume(val);
+    } else {
+      podAudio.volume = val / 100;
+      podAudio.muted = val === 0;
+    }
+  });
+
+  podSleepSelect.addEventListener("change", () => {
+    if (sleepTimerTimeout) clearTimeout(sleepTimerTimeout);
+    const mins = Number(podSleepSelect.value);
+    if (mins > 0) {
+      showToast(`سيتم إيقاف البودكاست تلقائياً بعد ${mins} دقيقة.`);
+      sleepTimerTimeout = setTimeout(() => {
+        if (podMode === "youtube" && ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+          ytPlayer.pauseVideo();
+        } else {
+          podAudio.pause();
+        }
+        podSleepSelect.value = "0";
+        showToast("انتهى مؤقت النوم وتم إيقاف التشغيل تلقائياً.");
+      }, mins * 60000);
+    }
+  });
+
+  podFullscreenBtn.addEventListener("click", () => {
+    if (podYtWrap.requestFullscreen) podYtWrap.requestFullscreen();
+    else if (podYtWrap.webkitRequestFullscreen) podYtWrap.webkitRequestFullscreen();
+  });
+
+  podMiniToggleBtn.addEventListener("click", () => {
+    const mini = podPlayerBox.classList.toggle("is-mini");
+    podMiniToggleBtn.textContent = mini ? "▢" : "—";
+  });
+
   podCloseBtn.addEventListener("click", () => {
     podAudio.pause();
+    stopYouTubePolling();
+    if (ytPlayer && typeof ytPlayer.pauseVideo === "function") ytPlayer.pauseVideo();
     podPlayerBox.classList.add("hidden");
   });
-  podAudio.addEventListener("play", () => { podPlayPauseBtn.textContent = "⏸ إيقاف"; });
-  podAudio.addEventListener("pause", () => { podPlayPauseBtn.textContent = "▶ تشغيل"; });
+
+  podAudio.addEventListener("play", () => { podPlayPauseBtn.textContent = "⏸"; });
+  podAudio.addEventListener("pause", () => { podPlayPauseBtn.textContent = "▶"; });
   podAudio.addEventListener("timeupdate", () => {
+    if (podMode !== "audio") return;
     podCurrEl.textContent = formatAudioTime(podAudio.currentTime);
     if (podAudio.duration) {
       podDurEl.textContent = formatAudioTime(podAudio.duration);
       podSeekBar.value = String(Math.floor((podAudio.currentTime / podAudio.duration) * 100));
     }
-    if (currentPodId && Math.floor(podAudio.currentTime) % 5 === 0) {
-      const pos = loadJSON(NEW_KEYS.podcastPositions, {});
-      pos[currentPodId] = Math.floor(podAudio.currentTime);
-      saveJSON(NEW_KEYS.podcastPositions, pos);
-    }
+    if (Math.floor(podAudio.currentTime) % 3 === 0) savePodPosition(podAudio.currentTime);
   });
+
   podSeekBar.addEventListener("input", () => {
-    if (podAudio.duration) podAudio.currentTime = (Number(podSeekBar.value) / 100) * podAudio.duration;
+    const pct = Number(podSeekBar.value) / 100;
+    if (podMode === "youtube" && ytPlayer && typeof ytPlayer.getDuration === "function") {
+      const dur = ytPlayer.getDuration();
+      if (dur) ytPlayer.seekTo(pct * dur, true);
+    } else if (podAudio.duration) {
+      podAudio.currentTime = pct * podAudio.duration;
+    }
   });
 
   // جلب أحدث حلقات البودكاست الصوتية تلقائياً عبر RSS
@@ -822,16 +1002,7 @@ function initSermonsSection() {
         if (item.audioUrl) {
           playPodcastMp3(item);
         } else if (item.youtubeId) {
-          const slot = card.querySelector(".embed-slot");
-          if (slot.innerHTML) {
-            slot.innerHTML = "";
-          } else {
-            slot.innerHTML = `
-              <div class="yt-embed-wrap">
-                <iframe src="https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-              </div>
-            `;
-          }
+          playPodcastYouTube(item);
         } else {
           speakArabicText(item.title, item.body);
         }

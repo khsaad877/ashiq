@@ -2733,6 +2733,55 @@ body.has-audio-bar {
   margin-bottom: 12px;
 }
 
+.pod-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pod-main-play {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  padding: 0;
+}
+
+.pod-extra-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-top: 1px solid rgba(212, 175, 118, 0.16);
+  padding-top: 10px;
+}
+
+.pod-volume-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pod-volume-slider {
+  width: 72px;
+  accent-color: var(--accent-gold);
+  cursor: pointer;
+}
+
+.pod-sleep-select {
+  width: auto;
+  flex: 0 1 auto;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.podcast-player-box.is-mini .yt-embed-wrap,
+.podcast-player-box.is-mini .pod-extra-controls,
+.podcast-player-box.is-mini .audio-progress-row {
+  display: none !important;
+}
+
 /* تحسين الشاشات الأكبر */
 @media (min-width: 640px) {
   .card {

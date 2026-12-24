@@ -741,26 +741,57 @@
           </div>
         </div>
 
-        <!-- مشغل البودكاست الصوتي الداخلي (يعمل في الخلفية وشاشة القفل) -->
+        <!-- مشغل البودكاست والفيديو الداخلي الاحترافي (يدعم MP3 و YouTube IFrame API) -->
         <div id="podcastPlayerBox" class="podcast-player-box hidden">
           <div class="podcast-player-head">
             <div class="podcast-player-titles">
               <strong id="podPlayerTitle" class="pod-player-title">—</strong>
               <span id="podPlayerShow" class="pod-player-show">—</span>
             </div>
-            <button id="podCloseBtn" class="icon-close" type="button" aria-label="إغلاق المشغل">×</button>
+            <div class="pod-head-actions">
+              <button id="podMiniToggleBtn" class="icon-close" type="button" aria-label="تصغير أو توسيع المشغل" title="تصغير / توسيع">—</button>
+              <button id="podCloseBtn" class="icon-close" type="button" aria-label="إغلاق المشغل" title="إغلاق">×</button>
+            </div>
           </div>
+
+          <!-- حاوية فيديو يوتيوب المدمج -->
+          <div id="podYtWrap" class="yt-embed-wrap hidden">
+            <div id="podYtPlayerMount"></div>
+          </div>
+
+          <!-- أزرار التحكم الأساسية -->
           <div class="podcast-player-controls">
-            <button id="podRewindBtn" class="btn btn-secondary btn-sm" type="button" aria-label="ترجيع 15 ثانية">↺ 15ث</button>
-            <button id="podPlayPauseBtn" class="btn btn-gold btn-sm" type="button" aria-label="تشغيل أو إيقاف">▶ تشغيل</button>
+            <button id="podRewindBtn" class="btn btn-secondary btn-sm" type="button" aria-label="رجوع 15 ثانية">↺ 15ث</button>
+            <button id="podPlayPauseBtn" class="btn btn-gold pod-main-play" type="button" aria-label="تشغيل أو إيقاف">▶</button>
             <button id="podForwardBtn" class="btn btn-secondary btn-sm" type="button" aria-label="تقديم 15 ثانية">15ث ↻</button>
-            <button id="podSpeedBtn" class="btn btn-secondary btn-sm" type="button" aria-label="سرعة التشغيل">1x</button>
           </div>
+
+          <!-- شريط التقدم والوقت -->
           <div class="audio-progress-row">
             <span id="podCurrentTime" class="audio-time">00:00</span>
             <input id="podSeekBar" type="range" min="0" max="100" value="0" class="audio-seek" aria-label="شريط تقدم البودكاست" />
             <span id="podDuration" class="audio-time">00:00</span>
           </div>
+
+          <!-- أزرار التحكم الإضافية (السرعة، الصوت، مؤقت النوم، ملء الشاشة) -->
+          <div class="pod-extra-controls">
+            <button id="podSpeedBtn" class="btn btn-secondary btn-sm" type="button" aria-label="سرعة التشغيل">1x</button>
+
+            <div class="pod-volume-group">
+              <button id="podMuteBtn" class="btn btn-secondary btn-sm" type="button" aria-label="كتم أو تشغيل الصوت">🔊</button>
+              <input id="podVolumeBar" type="range" min="0" max="100" value="100" class="pod-volume-slider" aria-label="مستوى الصوت" />
+            </div>
+
+            <select id="podSleepSelect" class="text-input pod-sleep-select" aria-label="مؤقت النوم">
+              <option value="0">مؤقت النوم</option>
+              <option value="15">إيقاف بعد 15 د</option>
+              <option value="30">إيقاف بعد 30 د</option>
+              <option value="60">إيقاف بعد 60 د</option>
+            </select>
+
+            <button id="podFullscreenBtn" class="btn btn-secondary btn-sm hidden" type="button" aria-label="ملء الشاشة" title="ملء الشاشة">⛶</button>
+          </div>
+
           <audio id="podcastAudioEl" preload="metadata"></audio>
         </div>
 
@@ -996,6 +1027,7 @@
     </div>
   </div>
 
+  <script src="https://www.youtube.com/iframe_api" async></script>
   <script src="script.js"></script>
   <script src="features.js"></script>
 </body>
