@@ -9,65 +9,41 @@ const NEW_KEYS = {
   sermonFavs: "sakina_sermon_favorites"
 };
 
-// مكتبة صوتيات ومواعظ (فوائد قصيرة، مواعظ وتذكيرات، بودكاست)
+// مكتبة البودكاست العربية الملهمة في العلاقات والتعافي وبناء النفس
 const SERMONS_LIBRARY = {
-  short: [
-    {
-      id: "sh1",
-      title: "الصبر الجميل ليس ضعفاً",
-      category: "فائدة قصيرة",
-      duration: "دقيقة واحدة",
-      body: "الصبر الجميل هو أن تتألم بصدق، لكنك ترفض أن تهين نفسك أو تعود لما يؤذيك. الله يرى جهادك الصامت في كل لحظة تمسك فيها يدك عن إرسال رسالة، وسيجزيك على هذا الثبات سكينةً لم تعهدها من قبل."
-    },
-    {
-      id: "sh2",
-      title: "عوض الله ينسيك مرارة الفقد",
-      category: "فائدة قصيرة",
-      duration: "دقيقتان",
-      body: "ما أخذ الله منك شيئاً إلا ليهيّئ قلبك لما هو أنقى وأبقى. لا تستعجل العوض، فالأشياء العظيمة تنضج على مهل، وحسن ظنك بالله هو الجسر الذي يعبر بك من ضيق اليوم إلى سعة الغد."
-    },
-    {
-      id: "sh3",
-      title: "التعلق بغير الله يُتعب القلب",
-      category: "فائدة قصيرة",
-      duration: "دقيقة واحدة",
-      body: "كلما علّقت طمأنينتك بمخلوق، أصبحت رهينةً لمزاجه وحضوره وغيابه. وحين تردّ قلبك إلى الله وحده، تستعيد حريتك وهيبتك وهدوءك الداخلي."
-    }
-  ],
-  reminders: [
-    {
-      id: "rm1",
-      title: "تثبيت لقلبك في هدوء الليل",
-      category: "موعظة وتذكير",
-      duration: "دقيقتان",
-      body: "في آخر الليل يهدأ الضجيج وتعلو أصوات الذكريات. تذكّر أن هذه الساعة هي ساعة اختبار الصادقين مع أنفسهم. قم فتوضأ وصلِّ ركعتين، واشكُ بثّك وحزنك لمن لا يرد سائلاً، وستنام بقلب أخفّ مما تتخيل."
-    },
-    {
-      id: "rm2",
-      title: "لا تلتفت للوراء طويلاً",
-      category: "موعظة وتذكير",
-      duration: "دقيقتان",
-      body: "الالتفات المتكرر للماضي يمنعك من رؤية النعم التي تنتظرك أمامك. لقد انتهى ذلك الفصل لحكمةٍ يعلمها الله، ووظيفتك الآن أن تُحسن بناء الفصل الجديد من حياتك."
-    }
-  ],
   podcast: [
     {
-      id: "pod1",
-      title: "كيف تتعافى من التعلق العاطفي وتستعيد نفسك؟",
-      category: "بودكاست • تلاوة وتأمل",
-      duration: "5 دقائق",
-      body: "جلسة استماع هادئة مع سورة الضحى والشرح بتلاوة خاشعة تعين على جبر الخاطر وطمأنينة النفس.",
-      audioUrl: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/093.mp3",
-      reciter: "تلاوة مؤثرة • سورة الضحى"
+      id: "pod_hazimi",
+      title: "كيف تنجح العلاقات — ياسر الحزيمي",
+      category: "بودكاست فنجان • إذاعة ثمانية",
+      duration: "حلقة كاملة",
+      body: "حوار عميق ومؤثر حول التوازن في العلاقات، حب الذات، وكيف تحمي قلبك من الاستنزاف.",
+      youtubeId: "pJ0auP7dbcY",
+      externalUrl: "https://www.youtube.com/watch?v=pJ0auP7dbcY"
     },
     {
-      id: "pod2",
-      title: "سكينة الليل وتفريج الهم (سورة الرحمن)",
-      category: "بودكاست • إيمانيات",
-      duration: "10 دقائق",
-      body: "استماع مريح للأعصاب يساعدك على تصفية ذهنك قبل النوم والانفصال عن ضغط التفكير.",
-      audioUrl: "https://server11.mp3quran.net/yasser/055.mp3",
-      reciter: "الشيخ ياسر الدوسري • سورة الرحمن"
+      id: "pod_finjan_self",
+      title: "النفس والانضباط وبناء العادات",
+      category: "بودكاست فنجان • إذاعة ثمانية",
+      duration: "مختارات",
+      body: "حلقات منتقاة من إذاعة ثمانية حول فهم النفس، الانضباط الذاتي، وتجاوز الفترات الصعبة.",
+      externalUrl: "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D9%81%D9%86%D8%AC%D8%A7%D9%86+%D8%A7%D9%84%D9%86%D9%81%D8%B3+%D9%88%D8%A7%D9%84%D8%A7%D9%86%D8%B6%D8%A8%D8%A7%D8%B7"
+    },
+    {
+      id: "pod_waai",
+      title: "التعلق العاطفي والتعافي والسكينة",
+      category: "بودكاست وعي",
+      duration: "مختارات",
+      body: "حديث إيماني ونفسي صريح حول فك التعلق بغير الله واستعادة الطمأنينة القلبية.",
+      externalUrl: "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D9%88%D8%B9%D9%8A+%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%82+%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%81%D9%8A"
+    },
+    {
+      id: "pod_bidoun_waraq",
+      title: "بناء الذات وتجاوز الأزمات العاطفية",
+      category: "بودكاست بدون ورق / تنفس",
+      duration: "مختارات",
+      body: "حلقات ملهمة في الوعي الذاتي وبناء شخصية متزنة بعد التجارب القاسية.",
+      externalUrl: "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D8%A8%D8%AF%D9%88%D9%86+%D9%88%D8%B1%D9%82+%D8%A8%D9%86%D8%A7%D8%A1+%D8%A7%D9%84%D8%B0%D8%A7%D8%AA"
     }
   ]
 };
@@ -629,6 +605,7 @@ function initCapsules() {
 function initSermonsSection() {
   const listContainer = document.getElementById("sermonsListContainer");
   const aiView = document.getElementById("sermonsAiView");
+  const clipsView = document.getElementById("privateClipsView");
   const favFilterBtn = document.getElementById("sermonsFavFilterBtn");
   const favCountEl = document.getElementById("sermonsFavCount");
   const speechBar = document.getElementById("speechControlBar");
@@ -636,7 +613,7 @@ function initSermonsSection() {
   const pauseResumeBtn = document.getElementById("speechPauseResumeBtn");
   const stopBtn = document.getElementById("speechStopBtn");
 
-  let activeTab = "short";
+  let activeTab = "podcast";
   let showOnlyFavs = false;
   let selectedAiState = "nostalgia";
   let lastGeneratedAi = null;
@@ -699,13 +676,14 @@ function initSermonsSection() {
   function renderList() {
     listContainer.classList.remove("hidden");
     aiView.classList.add("hidden");
+    clipsView.classList.add("hidden");
     listContainer.innerHTML = "";
 
     const favs = getFavs();
-    const items = showOnlyFavs ? favs : (SERMONS_LIBRARY[activeTab] || []);
+    const items = showOnlyFavs ? favs : (SERMONS_LIBRARY.podcast || []);
 
     if (items.length === 0) {
-      listContainer.innerHTML = `<p class="muted-text quran-status">${showOnlyFavs ? "لا توجد مواعظ محفوظة في المفضلة بعد." : "لا يوجد محتوى حالياً."}</p>`;
+      listContainer.innerHTML = `<p class="muted-text quran-status">${showOnlyFavs ? "لا توجد حلقات أو مواعظ محفوظة في المفضلة بعد." : "لا يوجد محتوى حالياً."}</p>`;
       return;
     }
 
@@ -713,6 +691,12 @@ function initSermonsSection() {
       const isFav = favs.some((f) => f.id === item.id);
       const card = document.createElement("div");
       card.className = "sermon-card";
+
+      const actionLabel = item.youtubeId
+        ? "▶ مشاهدة / استماع هنا"
+        : item.externalUrl
+          ? "↗ استماع / مشاهدة"
+          : "🔊 استمع للموعظة";
 
       card.innerHTML = `
         <div class="sermon-meta-row">
@@ -722,17 +706,29 @@ function initSermonsSection() {
         <h3 class="sermon-title"></h3>
         <p class="sermon-body"></p>
         <div class="sermon-actions">
-          <button type="button" class="btn btn-primary btn-sm listen-btn">${item.audioUrl ? "▶ تشغيل الحلقة" : "🔊 استمع للموعظة"}</button>
+          <button type="button" class="btn btn-primary btn-sm listen-btn">${actionLabel}</button>
           <button type="button" class="btn btn-secondary btn-sm fav-btn${isFav ? " is-fav" : ""}">${isFav ? "في المفضلة ♥" : "حفظ ♥"}</button>
         </div>
+        <div class="embed-slot"></div>
       `;
 
       card.querySelector(".sermon-title").textContent = item.title;
       card.querySelector(".sermon-body").textContent = item.body;
 
       card.querySelector(".listen-btn").addEventListener("click", () => {
-        if (item.audioUrl && typeof playDirectAudio === "function") {
-          playDirectAudio(item.audioUrl, item.title, item.reciter || item.category);
+        if (item.youtubeId) {
+          const slot = card.querySelector(".embed-slot");
+          if (slot.innerHTML) {
+            slot.innerHTML = "";
+          } else {
+            slot.innerHTML = `
+              <div class="yt-embed-wrap">
+                <iframe src="https://www.youtube.com/embed/${item.youtubeId}?autoplay=1" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+              </div>
+            `;
+          }
+        } else if (item.externalUrl) {
+          window.open(item.externalUrl, "_blank", "noopener");
         } else {
           speakArabicText(item.title, item.body);
         }
@@ -749,9 +745,15 @@ function initSermonsSection() {
       document.querySelectorAll(".sermons-tabs .adhkar-tab").forEach((t) => t.classList.remove("active"));
       tab.classList.add("active");
       activeTab = tab.dataset.sermonTab;
+
       if (activeTab === "ai") {
         listContainer.classList.add("hidden");
+        clipsView.classList.add("hidden");
         aiView.classList.remove("hidden");
+      } else if (activeTab === "clips") {
+        listContainer.classList.add("hidden");
+        aiView.classList.add("hidden");
+        clipsView.classList.remove("hidden");
       } else {
         renderList();
       }
