@@ -1987,14 +1987,32 @@ function initTasbih() {
 }
 
 // =========================================
-// 10. صوتيات خاصة لك (يمكن تعديل الأسماء أو إضافة مقاطع جديدة بسهولة هنا)
+// 10. صوتيات مؤثرة مختارة لك (يمكن تعديل الأسماء أو إضافة مقاطع جديدة بسهولة هنا)
 // =========================================
 const PRIVATE_AUDIOS = [
   {
     id: "pa1",
-    title: "مقطع صوتي 1",
-    subtitle: "تسجيل خاص",
-    src: "./audio/1.m4a"
+    title: "سورة الضحى — ولسوف يعطيك ربك فترضى",
+    subtitle: "الشيخ محمد صديق المنشاوي (مجوّد) • للطمأنينة والعوض",
+    src: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/093.mp3"
+  },
+  {
+    id: "pa2",
+    title: "سورة الشرح — فإن مع العسر يسراً",
+    subtitle: "الشيخ عبد الباسط عبد الصمد (مجوّد) • لتفريج الصدر",
+    src: "https://server7.mp3quran.net/basit/Almusshaf-Al-Mojawwad/094.mp3"
+  },
+  {
+    id: "pa3",
+    title: "ألا بذكر الله تطمئن القلوب",
+    subtitle: "الشيخ محمد صديق المنشاوي (مجوّد) • آية السكينة",
+    src: "https://everyayah.com/data/Minshawy_Mujawwad_192kbps/013028.mp3"
+  },
+  {
+    id: "pa4",
+    title: "سورة الرحمن — تلاوة خاشعة ومريحة للقلب",
+    subtitle: "الشيخ ياسر الدوسري • للهدوء الليلي",
+    src: "https://server11.mp3quran.net/yasser/055.mp3"
   }
 ];
 
