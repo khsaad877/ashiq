@@ -2567,6 +2567,101 @@ body.has-audio-bar {
   color: var(--text-primary);
 }
 
+/* =========================================
+   10. قسم صوتيات ومواعظ (فوائد، بودكاست، مواعظ AI)
+   ========================================= */
+.speech-control-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(212, 175, 118, 0.12);
+  border: 1px solid rgba(212, 175, 118, 0.35);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.speech-now-label {
+  font-size: 0.84rem;
+  color: var(--accent-gold);
+  font-weight: 500;
+}
+
+.speech-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.sermons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sermon-card,
+.ai-sermon-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-sermon-card {
+  margin-top: 16px;
+  border-color: rgba(212, 175, 118, 0.35);
+  background: linear-gradient(180deg, rgba(212, 175, 118, 0.06), rgba(13, 20, 38, 0.96));
+}
+
+.sermon-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sermon-duration {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.sermon-title {
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--accent-gold);
+}
+
+.sermon-body {
+  font-family: "Amiri", Georgia, serif;
+  font-size: 1.15rem;
+  line-height: 1.95;
+  color: var(--text-primary);
+}
+
+.sermon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.fav-btn.is-fav {
+  background: rgba(217, 119, 119, 0.16);
+  border-color: rgba(217, 119, 119, 0.45);
+  color: #f8b4b4;
+}
+
+.ai-mood-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
 /* تحسين الشاشات الأكبر */
 @media (min-width: 640px) {
   .card {

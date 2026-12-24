@@ -5,7 +5,115 @@
 const NEW_KEYS = {
   moodLog: "sakina_mood_log",
   mailbox: "sakina_future_mailbox",
-  timeMachine: "sakina_time_machine_90"
+  timeMachine: "sakina_time_machine_90",
+  sermonFavs: "sakina_sermon_favorites"
+};
+
+// مكتبة صوتيات ومواعظ (فوائد قصيرة، مواعظ وتذكيرات، بودكاست)
+const SERMONS_LIBRARY = {
+  short: [
+    {
+      id: "sh1",
+      title: "الصبر الجميل ليس ضعفاً",
+      category: "فائدة قصيرة",
+      duration: "دقيقة واحدة",
+      body: "الصبر الجميل هو أن تتألم بصدق، لكنك ترفض أن تهين نفسك أو تعود لما يؤذيك. الله يرى جهادك الصامت في كل لحظة تمسك فيها يدك عن إرسال رسالة، وسيجزيك على هذا الثبات سكينةً لم تعهدها من قبل."
+    },
+    {
+      id: "sh2",
+      title: "عوض الله ينسيك مرارة الفقد",
+      category: "فائدة قصيرة",
+      duration: "دقيقتان",
+      body: "ما أخذ الله منك شيئاً إلا ليهيّئ قلبك لما هو أنقى وأبقى. لا تستعجل العوض، فالأشياء العظيمة تنضج على مهل، وحسن ظنك بالله هو الجسر الذي يعبر بك من ضيق اليوم إلى سعة الغد."
+    },
+    {
+      id: "sh3",
+      title: "التعلق بغير الله يُتعب القلب",
+      category: "فائدة قصيرة",
+      duration: "دقيقة واحدة",
+      body: "كلما علّقت طمأنينتك بمخلوق، أصبحت رهينةً لمزاجه وحضوره وغيابه. وحين تردّ قلبك إلى الله وحده، تستعيد حريتك وهيبتك وهدوءك الداخلي."
+    }
+  ],
+  reminders: [
+    {
+      id: "rm1",
+      title: "تثبيت لقلبك في هدوء الليل",
+      category: "موعظة وتذكير",
+      duration: "دقيقتان",
+      body: "في آخر الليل يهدأ الضجيج وتعلو أصوات الذكريات. تذكّر أن هذه الساعة هي ساعة اختبار الصادقين مع أنفسهم. قم فتوضأ وصلِّ ركعتين، واشكُ بثّك وحزنك لمن لا يرد سائلاً، وستنام بقلب أخفّ مما تتخيل."
+    },
+    {
+      id: "rm2",
+      title: "لا تلتفت للوراء طويلاً",
+      category: "موعظة وتذكير",
+      duration: "دقيقتان",
+      body: "الالتفات المتكرر للماضي يمنعك من رؤية النعم التي تنتظرك أمامك. لقد انتهى ذلك الفصل لحكمةٍ يعلمها الله، ووظيفتك الآن أن تُحسن بناء الفصل الجديد من حياتك."
+    }
+  ],
+  podcast: [
+    {
+      id: "pod1",
+      title: "كيف تتعافى من التعلق العاطفي وتستعيد نفسك؟",
+      category: "بودكاست • تلاوة وتأمل",
+      duration: "5 دقائق",
+      body: "جلسة استماع هادئة مع سورة الضحى والشرح بتلاوة خاشعة تعين على جبر الخاطر وطمأنينة النفس.",
+      audioUrl: "https://server10.mp3quran.net/minsh/Almusshaf-Al-Mojawwad/093.mp3",
+      reciter: "تلاوة مؤثرة • سورة الضحى"
+    },
+    {
+      id: "pod2",
+      title: "سكينة الليل وتفريج الهم (سورة الرحمن)",
+      category: "بودكاست • إيمانيات",
+      duration: "10 دقائق",
+      body: "استماع مريح للأعصاب يساعدك على تصفية ذهنك قبل النوم والانفصال عن ضغط التفكير.",
+      audioUrl: "https://server11.mp3quran.net/yasser/055.mp3",
+      reciter: "الشيخ ياسر الدوسري • سورة الرحمن"
+    }
+  ]
+};
+
+// مكتبة المواعظ المولّدة (تعمل محلياً بدون إنترنت، ومهيأة للربط المستقبلي بـ Gemini API)
+const AI_SERMONS_POOL = {
+  nostalgia: [
+    {
+      title: "حين يغلبك الحنين..",
+      body: "الحنين الذي تشعر به الآن ليس دليلاً على أن العودة صحيحة؛ هو مجرد صدى لعادة قديمة ألفها قلبك. تذكّر أن الله لم يُبعدك عن ذلك الطريق إلا رحمةً بك، فاصبر على مرارة الدواء اليوم لتنعم بعافية الغد."
+    },
+    {
+      title: "لا تُجمّل ما آلمك",
+      body: "العقل في لحظات الاشتياق يختار أجمل لقطة فقط ويُخفي باقي المشهد. كن منصفاً مع نفسك، واشكر الله أنك تجاوزت مرحلة استنزفت طاقتك، وامضِ قدماً نحو ما يليق بك."
+    }
+  ],
+  boredom: [
+    {
+      title: "الفراغ بوابة الوساوس.. املأه بالخير",
+      body: "الضيق والملل هما اللحظة التي يحاول فيها قلبك الهروب نحو الماضي. انهض الآن، غيّر مكانك، اشرب ماءً بارداً، وافتح صفحة من المصحف أو أتمم مهمة صغيرة؛ ستجد أن هذا الضيق يتبخر سريعاً."
+    },
+    {
+      title: "استثمر وقتك في بناء نسختك الأفضل",
+      body: "كل ساعة تقضيها في تطوير نفسك أو التقرب من الله هي لبنة جديدة في حياتك القادمة. لا تترك الفراغ يسرق منك ما بنيته من ثبات."
+    }
+  ],
+  motivation: [
+    {
+      title: "أنت أقوى مما تظن",
+      body: "انظر إلى الأيام التي ظننت أنك لن تعبرها.. ها أنت قد عبرتها! لديك في داخلك قوة وصبر أكبر بكثير من لحظة الضعف هذه. اثبت، فالنصر صبر ساعة."
+    },
+    {
+      title: "اصنع لنفسك مجداً يليق بصبرك",
+      body: "اجعل هذه المرحلة نقطة تحوّل حقيقية في حياتك: في صلاتك، في صحتك، في عملك، وفي احترامك لذاتك. بعد أشهر ستنظر للوراء وتبتسم فخراً بثباتك اليوم."
+    }
+  ],
+  night: [
+    {
+      title: "موعظة السحر والهدوء",
+      body: "الليل ليس للندم ولا لمراقبة الغائبين، الليل خُلق للسكينة والمناجاة. اترك هاتفك الآن، وارفع يديك إلى الله بصدق: يا رب اربط على قلبي وأبدلني خيراً مما فقدت.. وستشعر ببرد الطمأنينة يغمر صدرك."
+    },
+    {
+      title: "انتصارك الليلة يساوي الكثير",
+      body: "إذا عبرت هذه الليلة دون أن تضعف أو تتواصل، فقد سجلت انتصاراً عظيماً على نفسك. نم الآن مطمئناً، فغداً يوم جديد أخفّ وأجمل بإذن الله."
+    }
+  ]
 };
 
 const CAPSULES_DATA = [
@@ -515,6 +623,183 @@ function initCapsules() {
   });
 }
 
+// =========================================
+// 9. قسم صوتيات ومواعظ (مع Web Speech API ومولّد المواعظ)
+// =========================================
+function initSermonsSection() {
+  const listContainer = document.getElementById("sermonsListContainer");
+  const aiView = document.getElementById("sermonsAiView");
+  const favFilterBtn = document.getElementById("sermonsFavFilterBtn");
+  const favCountEl = document.getElementById("sermonsFavCount");
+  const speechBar = document.getElementById("speechControlBar");
+  const speechLabel = document.getElementById("speechNowLabel");
+  const pauseResumeBtn = document.getElementById("speechPauseResumeBtn");
+  const stopBtn = document.getElementById("speechStopBtn");
+
+  let activeTab = "short";
+  let showOnlyFavs = false;
+  let selectedAiState = "nostalgia";
+  let lastGeneratedAi = null;
+
+  const getFavs = () => loadJSON(NEW_KEYS.sermonFavs, []);
+  const saveFavs = (arr) => {
+    saveJSON(NEW_KEYS.sermonFavs, arr);
+    favCountEl.textContent = arr.length;
+  };
+  favCountEl.textContent = getFavs().length;
+
+  function toggleFavorite(item) {
+    const favs = getFavs();
+    const exists = favs.some((f) => f.id === item.id);
+    const updated = exists ? favs.filter((f) => f.id !== item.id) : [item, ...favs];
+    saveFavs(updated);
+    showToast(exists ? "تمت الإزالة من المفضلة." : "تم الحفظ في المفضلة ♥");
+    if (!aiView.classList.contains("hidden")) return;
+    renderList();
+  }
+
+  function speakArabicText(title, text) {
+    if (!("speechSynthesis" in window)) {
+      showToast("المتصفح لا يدعم القراءة الصوتية المباشرة.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(`${title}. ${text}`);
+    utter.lang = "ar-SA";
+    utter.rate = 0.9;
+    utter.pitch = 1;
+
+    utter.onstart = () => {
+      speechLabel.textContent = `جاري الاستماع: ${title}`;
+      pauseResumeBtn.textContent = "إيقاف مؤقت";
+      speechBar.classList.remove("hidden");
+    };
+    utter.onend = () => speechBar.classList.add("hidden");
+    utter.onerror = () => speechBar.classList.add("hidden");
+
+    window.speechSynthesis.speak(utter);
+  }
+
+  pauseResumeBtn.addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) return;
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+      pauseResumeBtn.textContent = "إيقاف مؤقت";
+    } else {
+      window.speechSynthesis.pause();
+      pauseResumeBtn.textContent = "استئناف";
+    }
+  });
+
+  stopBtn.addEventListener("click", () => {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    speechBar.classList.add("hidden");
+  });
+
+  function renderList() {
+    listContainer.classList.remove("hidden");
+    aiView.classList.add("hidden");
+    listContainer.innerHTML = "";
+
+    const favs = getFavs();
+    const items = showOnlyFavs ? favs : (SERMONS_LIBRARY[activeTab] || []);
+
+    if (items.length === 0) {
+      listContainer.innerHTML = `<p class="muted-text quran-status">${showOnlyFavs ? "لا توجد مواعظ محفوظة في المفضلة بعد." : "لا يوجد محتوى حالياً."}</p>`;
+      return;
+    }
+
+    items.forEach((item) => {
+      const isFav = favs.some((f) => f.id === item.id);
+      const card = document.createElement("div");
+      card.className = "sermon-card";
+
+      card.innerHTML = `
+        <div class="sermon-meta-row">
+          <span class="status-badge">${item.category}</span>
+          <span class="sermon-duration">${item.duration || ""}</span>
+        </div>
+        <h3 class="sermon-title"></h3>
+        <p class="sermon-body"></p>
+        <div class="sermon-actions">
+          <button type="button" class="btn btn-primary btn-sm listen-btn">${item.audioUrl ? "▶ تشغيل الحلقة" : "🔊 استمع للموعظة"}</button>
+          <button type="button" class="btn btn-secondary btn-sm fav-btn${isFav ? " is-fav" : ""}">${isFav ? "في المفضلة ♥" : "حفظ ♥"}</button>
+        </div>
+      `;
+
+      card.querySelector(".sermon-title").textContent = item.title;
+      card.querySelector(".sermon-body").textContent = item.body;
+
+      card.querySelector(".listen-btn").addEventListener("click", () => {
+        if (item.audioUrl && typeof playDirectAudio === "function") {
+          playDirectAudio(item.audioUrl, item.title, item.reciter || item.category);
+        } else {
+          speakArabicText(item.title, item.body);
+        }
+      });
+
+      card.querySelector(".fav-btn").addEventListener("click", () => toggleFavorite(item));
+      listContainer.appendChild(card);
+    });
+  }
+
+  document.querySelectorAll(".sermons-tabs .adhkar-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      showOnlyFavs = false;
+      document.querySelectorAll(".sermons-tabs .adhkar-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeTab = tab.dataset.sermonTab;
+      if (activeTab === "ai") {
+        listContainer.classList.add("hidden");
+        aiView.classList.remove("hidden");
+      } else {
+        renderList();
+      }
+    });
+  });
+
+  favFilterBtn.addEventListener("click", () => {
+    showOnlyFavs = !showOnlyFavs;
+    renderList();
+  });
+
+  // مولّد المواعظ (AI)
+  document.querySelectorAll(".ai-mood-pills .filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll(".ai-mood-pills .filter-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      selectedAiState = pill.dataset.aiState;
+    });
+  });
+
+  document.getElementById("generateAiSermonBtn").addEventListener("click", () => {
+    const pool = AI_SERMONS_POOL[selectedAiState] || AI_SERMONS_POOL.nostalgia;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    lastGeneratedAi = {
+      id: "ai_" + Date.now(),
+      title: pick.title,
+      category: "موعظة AI",
+      duration: "قراءة صوتية",
+      body: pick.body
+    };
+
+    document.getElementById("aiSermonTitle").textContent = pick.title;
+    document.getElementById("aiSermonBody").textContent = pick.body;
+    document.getElementById("aiSermonResult").classList.remove("hidden");
+    showToast("تم توليد موعظة مخصصة لحالتك الآن.");
+  });
+
+  document.getElementById("listenAiSermonBtn").addEventListener("click", () => {
+    if (lastGeneratedAi) speakArabicText(lastGeneratedAi.title, lastGeneratedAi.body);
+  });
+
+  document.getElementById("saveAiSermonFavBtn").addEventListener("click", () => {
+    if (lastGeneratedAi) toggleFavorite(lastGeneratedAi);
+  });
+
+  renderList();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initNavigationSystem();
   initMoodRadar();
@@ -524,4 +809,5 @@ document.addEventListener("DOMContentLoaded", () => {
   initDistractGame();
   initSilenceTimer();
   initCapsules();
+  initSermonsSection();
 });

@@ -143,6 +143,10 @@
 
     <!-- وصول سريع لأبرز الأدوات من الرئيسية -->
     <section class="home-quick-grid" aria-label="وصول سريع">
+      <button type="button" class="quick-shortcut-card" data-open-tool="tool-sermons">
+        <span class="shortcut-icon">🎙️</span>
+        <span>صوتيات ومواعظ</span>
+      </button>
       <button type="button" class="quick-shortcut-card" data-open-tool="tool-court">
         <span class="shortcut-icon">⚖️</span>
         <span>محكمة العقل</span>
@@ -154,10 +158,6 @@
       <button type="button" class="quick-shortcut-card" data-open-tool="tool-silence">
         <span class="shortcut-icon">🌧️</span>
         <span>مؤقت الصمت</span>
-      </button>
-      <button type="button" class="quick-shortcut-card" data-open-tool="tool-capsules">
-        <span class="shortcut-icon">💊</span>
-        <span>الكبسولات</span>
       </button>
     </section>
     </div>
@@ -171,6 +171,12 @@
         </div>
 
         <div class="tools-grid">
+          <button type="button" class="tool-tile" data-tool="tool-sermons">
+            <span class="tool-tile-icon">🎙️</span>
+            <strong>صوتيات ومواعظ</strong>
+            <small>فوائد، بودكاست، ومواعظ AI</small>
+          </button>
+
           <button type="button" class="tool-tile" data-tool="tool-mailbox">
             <span class="tool-tile-icon">✉️</span>
             <strong>البريد المستقبلي</strong>
@@ -231,6 +237,65 @@
       <div id="toolBackBar" class="tool-back-bar hidden">
         <button id="backToToolsBtn" class="btn btn-secondary btn-sm" type="button">→ رجوع إلى أدواتي</button>
       </div>
+
+      <!-- أداة 0: صوتيات ومواعظ -->
+      <section id="tool-sermons" class="card tool-panel hidden">
+        <div class="card-header">
+          <div>
+            <span class="eyebrow">غذاء الروح والقلب</span>
+            <h2>صوتيات ومواعظ</h2>
+          </div>
+          <button id="sermonsFavFilterBtn" class="btn btn-secondary btn-sm" type="button">المفضلة ♥ (<span id="sermonsFavCount">0</span>)</button>
+        </div>
+
+        <div class="adhkar-tabs sermons-tabs" role="tablist" aria-label="تصنيفات الصوتيات والمواعظ">
+          <button type="button" class="adhkar-tab active" data-sermon-tab="short">فوائد قصيرة</button>
+          <button type="button" class="adhkar-tab" data-sermon-tab="reminders">مواعظ وتذكيرات</button>
+          <button type="button" class="adhkar-tab" data-sermon-tab="podcast">بودكاست</button>
+          <button type="button" class="adhkar-tab" data-sermon-tab="ai">مواعظ AI</button>
+        </div>
+
+        <!-- شريط تحكم القراءة الصوتية (Web Speech API) -->
+        <div id="speechControlBar" class="speech-control-bar hidden">
+          <span id="speechNowLabel" class="speech-now-label">جاري القراءة الصوتية...</span>
+          <div class="speech-btns">
+            <button id="speechPauseResumeBtn" class="btn btn-secondary btn-sm" type="button">إيقاف مؤقت</button>
+            <button id="speechStopBtn" class="btn btn-subtle-danger btn-sm" type="button">إيقاف</button>
+          </div>
+        </div>
+
+        <!-- قائمة البطاقات (فوائد / مواعظ / بودكاست / مفضلة) -->
+        <div id="sermonsListContainer" class="sermons-list"></div>
+
+        <!-- تبويب مواعظ مولّدة بالذكاء الاصطناعي -->
+        <div id="sermonsAiView" class="sermons-ai-view hidden">
+          <p class="section-desc">اختر حالتك الآن وسنولّد لك موعظة هادئة ومخصصة تلامس قلبك، مع إمكانية الاستماع لها مباشرة.</p>
+
+          <div class="ai-mood-pills" role="group" aria-label="اختر حالتك">
+            <button type="button" class="filter-pill active" data-ai-state="nostalgia">شعور بالحنين</button>
+            <button type="button" class="filter-pill" data-ai-state="boredom">ضيق وملل</button>
+            <button type="button" class="filter-pill" data-ai-state="motivation">أحتاج دافع قوي</button>
+            <button type="button" class="filter-pill" data-ai-state="night">تثبيت في الليل</button>
+          </div>
+
+          <button id="generateAiSermonBtn" class="btn btn-gold btn-full" type="button">
+            ✨ ولّد لي موعظة الآن
+          </button>
+
+          <div id="aiSermonResult" class="ai-sermon-card hidden">
+            <div class="sermon-meta-row">
+              <span id="aiSermonTag" class="status-badge">موعظة مخصصة</span>
+              <span class="sermon-duration">قراءة صوتية هادئة</span>
+            </div>
+            <h3 id="aiSermonTitle" class="sermon-title"></h3>
+            <p id="aiSermonBody" class="sermon-body"></p>
+            <div class="sermon-actions">
+              <button id="listenAiSermonBtn" class="btn btn-primary btn-sm" type="button">🔊 استمع للموعظة</button>
+              <button id="saveAiSermonFavBtn" class="btn btn-secondary btn-sm" type="button">حفظ في المفضلة ♥</button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <!-- أداة 1: صندوق البريد المستقبلي -->
       <section id="tool-mailbox" class="card tool-panel hidden">
