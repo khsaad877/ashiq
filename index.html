@@ -741,6 +741,39 @@
           </div>
         </div>
 
+        <!-- مشغل البودكاست الصوتي الداخلي (يعمل في الخلفية وشاشة القفل) -->
+        <div id="podcastPlayerBox" class="podcast-player-box hidden">
+          <div class="podcast-player-head">
+            <div class="podcast-player-titles">
+              <strong id="podPlayerTitle" class="pod-player-title">—</strong>
+              <span id="podPlayerShow" class="pod-player-show">—</span>
+            </div>
+            <button id="podCloseBtn" class="icon-close" type="button" aria-label="إغلاق المشغل">×</button>
+          </div>
+          <div class="podcast-player-controls">
+            <button id="podRewindBtn" class="btn btn-secondary btn-sm" type="button" aria-label="ترجيع 15 ثانية">↺ 15ث</button>
+            <button id="podPlayPauseBtn" class="btn btn-gold btn-sm" type="button" aria-label="تشغيل أو إيقاف">▶ تشغيل</button>
+            <button id="podForwardBtn" class="btn btn-secondary btn-sm" type="button" aria-label="تقديم 15 ثانية">15ث ↻</button>
+            <button id="podSpeedBtn" class="btn btn-secondary btn-sm" type="button" aria-label="سرعة التشغيل">1x</button>
+          </div>
+          <div class="audio-progress-row">
+            <span id="podCurrentTime" class="audio-time">00:00</span>
+            <input id="podSeekBar" type="range" min="0" max="100" value="0" class="audio-seek" aria-label="شريط تقدم البودكاست" />
+            <span id="podDuration" class="audio-time">00:00</span>
+          </div>
+          <audio id="podcastAudioEl" preload="metadata"></audio>
+        </div>
+
+        <!-- فلتر برامج البودكاست -->
+        <div id="podcastShowsBar" class="adhkar-tabs podcast-shows-bar" role="group" aria-label="تصفية البودكاست">
+          <button type="button" class="filter-pill active" data-pod-show="all">الكل</button>
+          <button type="button" class="filter-pill" data-pod-show="finjan">فنجان</button>
+          <button type="button" class="filter-pill" data-pod-show="waee">وعي</button>
+          <button type="button" class="filter-pill" data-pod-show="abajora">أبجورة</button>
+          <button type="button" class="filter-pill" data-pod-show="soqrat">سقراط</button>
+          <button type="button" class="filter-pill" data-pod-show="bidoun">بدون ورق</button>
+        </div>
+
         <!-- 1) البودكاست والمفضلة -->
         <div id="sermonsListContainer" class="sermons-list"></div>
 

@@ -6,44 +6,29 @@ const NEW_KEYS = {
   moodLog: "sakina_mood_log",
   mailbox: "sakina_future_mailbox",
   timeMachine: "sakina_time_machine_90",
-  sermonFavs: "sakina_sermon_favorites"
+  sermonFavs: "sakina_sermon_favorites",
+  podcastPositions: "sakina_podcast_positions"
 };
 
-// مكتبة البودكاست العربية الملهمة في العلاقات والتعافي وبناء النفس
+// تغذيات RSS الرسمية للبودكاستات العربية (تُجلب أحدث الحلقات الصوتية MP3 مباشرة داخل الموقع)
+const PODCAST_RSS_FEEDS = [
+  { showKey: "waee", showName: "بودكاست وعي", rss: "https://anchor.fm/s/da7c8f28/podcast/rss" },
+  { showKey: "abajora", showName: "بودكاست أبجورة • لبنى الخميس", rss: "https://feeds.soundcloud.com/users/soundcloud:users:92059239/sounds.rss" },
+  { showKey: "soqrat", showName: "بودكاست سقراط • إذاعة ثمانية", rss: "https://files.hosting.thmanyah.com/podcasts/87/1713892895500-429/rss-feed.rss" },
+  { showKey: "bidoun", showName: "بودكاست بدون ورق", rss: "https://feeds.simplecast.com/_rXD2gwQ" }
+];
+
+// حلقات مميزة مدمجة (تعمل مباشرة داخل الموقع بدون تحويل خارجي نهائياً)
 const SERMONS_LIBRARY = {
   podcast: [
     {
       id: "pod_hazimi",
+      showKey: "finjan",
       title: "كيف تنجح العلاقات — ياسر الحزيمي",
       category: "بودكاست فنجان • إذاعة ثمانية",
       duration: "حلقة كاملة",
       body: "حوار عميق ومؤثر حول التوازن في العلاقات، حب الذات، وكيف تحمي قلبك من الاستنزاف.",
-      youtubeId: "pJ0auP7dbcY",
-      externalUrl: "https://www.youtube.com/watch?v=pJ0auP7dbcY"
-    },
-    {
-      id: "pod_finjan_self",
-      title: "النفس والانضباط وبناء العادات",
-      category: "بودكاست فنجان • إذاعة ثمانية",
-      duration: "مختارات",
-      body: "حلقات منتقاة من إذاعة ثمانية حول فهم النفس، الانضباط الذاتي، وتجاوز الفترات الصعبة.",
-      externalUrl: "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D9%81%D9%86%D8%AC%D8%A7%D9%86+%D8%A7%D9%84%D9%86%D9%81%D8%B3+%D9%88%D8%A7%D9%84%D8%A7%D9%86%D8%B6%D8%A8%D8%A7%D8%B7"
-    },
-    {
-      id: "pod_waai",
-      title: "التعلق العاطفي والتعافي والسكينة",
-      category: "بودكاست وعي",
-      duration: "مختارات",
-      body: "حديث إيماني ونفسي صريح حول فك التعلق بغير الله واستعادة الطمأنينة القلبية.",
-      externalUrl: "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D9%88%D8%B9%D9%8A+%D8%A7%D9%84%D8%AA%D8%B9%D9%84%D9%82+%D9%88%D8%A7%D9%84%D8%AA%D8%B9%D8%A7%D9%81%D9%8A"
-    },
-    {
-      id: "pod_bidoun_waraq",
-      title: "بناء الذات وتجاوز الأزمات العاطفية",
-      category: "بودكاست بدون ورق / تنفس",
-      duration: "مختارات",
-      body: "حلقات ملهمة في الوعي الذاتي وبناء شخصية متزنة بعد التجارب القاسية.",
-      externalUrl: "https://www.youtube.com/results?search_query=%D8%A8%D9%88%D8%AF%D9%83%D8%A7%D8%B3%D8%AA+%D8%A8%D8%AF%D9%88%D9%86+%D9%88%D8%B1%D9%82+%D8%A8%D9%86%D8%A7%D8%A1+%D8%A7%D9%84%D8%B0%D8%A7%D8%AA"
+      youtubeId: "pJ0auP7dbcY"
     }
   ]
 };
@@ -606,6 +591,7 @@ function initSermonsSection() {
   const listContainer = document.getElementById("sermonsListContainer");
   const aiView = document.getElementById("sermonsAiView");
   const clipsView = document.getElementById("privateClipsView");
+  const showsBar = document.getElementById("podcastShowsBar");
   const favFilterBtn = document.getElementById("sermonsFavFilterBtn");
   const favCountEl = document.getElementById("sermonsFavCount");
   const speechBar = document.getElementById("speechControlBar");
@@ -613,10 +599,123 @@ function initSermonsSection() {
   const pauseResumeBtn = document.getElementById("speechPauseResumeBtn");
   const stopBtn = document.getElementById("speechStopBtn");
 
+  // مشغل البودكاست الصوتي الداخلي
+  const podPlayerBox = document.getElementById("podcastPlayerBox");
+  const podAudio = document.getElementById("podcastAudioEl");
+  const podTitleEl = document.getElementById("podPlayerTitle");
+  const podShowEl = document.getElementById("podPlayerShow");
+  const podPlayPauseBtn = document.getElementById("podPlayPauseBtn");
+  const podRewindBtn = document.getElementById("podRewindBtn");
+  const podForwardBtn = document.getElementById("podForwardBtn");
+  const podSpeedBtn = document.getElementById("podSpeedBtn");
+  const podCloseBtn = document.getElementById("podCloseBtn");
+  const podSeekBar = document.getElementById("podSeekBar");
+  const podCurrEl = document.getElementById("podCurrentTime");
+  const podDurEl = document.getElementById("podDuration");
+
   let activeTab = "podcast";
+  let activeShowFilter = "all";
   let showOnlyFavs = false;
   let selectedAiState = "nostalgia";
   let lastGeneratedAi = null;
+  let livePodcastEpisodes = [...SERMONS_LIBRARY.podcast];
+  let currentPodId = null;
+  const speeds = [1, 1.25, 1.5];
+  let speedIdx = 0;
+
+  function playPodcastMp3(item) {
+    currentPodId = item.id;
+    podTitleEl.textContent = item.title;
+    podShowEl.textContent = item.category;
+    podPlayerBox.classList.remove("hidden");
+
+    const positions = loadJSON(NEW_KEYS.podcastPositions, {});
+    const savedSec = positions[item.id] || 0;
+
+    podAudio.src = item.audioUrl;
+    podAudio.playbackRate = speeds[speedIdx];
+    podAudio.onloadedmetadata = () => {
+      podDurEl.textContent = formatAudioTime(podAudio.duration);
+      if (savedSec > 5 && savedSec < podAudio.duration - 5) {
+        podAudio.currentTime = savedSec;
+      }
+    };
+    podAudio.play().catch(() => {
+      showToast("اضغط تشغيل في المشغل لبدء الحلقة.");
+    });
+  }
+
+  podPlayPauseBtn.addEventListener("click", () => {
+    if (podAudio.paused) podAudio.play().catch(() => {});
+    else podAudio.pause();
+  });
+  podRewindBtn.addEventListener("click", () => {
+    podAudio.currentTime = Math.max(0, podAudio.currentTime - 15);
+  });
+  podForwardBtn.addEventListener("click", () => {
+    podAudio.currentTime = Math.min(podAudio.duration || 0, podAudio.currentTime + 15);
+  });
+  podSpeedBtn.addEventListener("click", () => {
+    speedIdx = (speedIdx + 1) % speeds.length;
+    podAudio.playbackRate = speeds[speedIdx];
+    podSpeedBtn.textContent = `${speeds[speedIdx]}x`;
+  });
+  podCloseBtn.addEventListener("click", () => {
+    podAudio.pause();
+    podPlayerBox.classList.add("hidden");
+  });
+  podAudio.addEventListener("play", () => { podPlayPauseBtn.textContent = "⏸ إيقاف"; });
+  podAudio.addEventListener("pause", () => { podPlayPauseBtn.textContent = "▶ تشغيل"; });
+  podAudio.addEventListener("timeupdate", () => {
+    podCurrEl.textContent = formatAudioTime(podAudio.currentTime);
+    if (podAudio.duration) {
+      podDurEl.textContent = formatAudioTime(podAudio.duration);
+      podSeekBar.value = String(Math.floor((podAudio.currentTime / podAudio.duration) * 100));
+    }
+    if (currentPodId && Math.floor(podAudio.currentTime) % 5 === 0) {
+      const pos = loadJSON(NEW_KEYS.podcastPositions, {});
+      pos[currentPodId] = Math.floor(podAudio.currentTime);
+      saveJSON(NEW_KEYS.podcastPositions, pos);
+    }
+  });
+  podSeekBar.addEventListener("input", () => {
+    if (podAudio.duration) podAudio.currentTime = (Number(podSeekBar.value) / 100) * podAudio.duration;
+  });
+
+  // جلب أحدث حلقات البودكاست الصوتية تلقائياً عبر RSS
+  async function loadRssPodcasts() {
+    const fetched = [];
+    await Promise.allSettled(
+      PODCAST_RSS_FEEDS.map(async (feed) => {
+        try {
+          const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.rss)}`);
+          const json = await res.json();
+          if (json && json.items) {
+            json.items.slice(0, 3).forEach((ep, idx) => {
+              const mp3 = ep.enclosure && ep.enclosure.link ? ep.enclosure.link : "";
+              if (!mp3) return;
+              const cleanDesc = (ep.description || "").replace(/<[^>]+>/g, "").trim().slice(0, 120);
+              fetched.push({
+                id: `${feed.showKey}_${idx}_${(ep.guid || ep.title).slice(0, 12)}`,
+                showKey: feed.showKey,
+                title: ep.title,
+                category: feed.showName,
+                duration: "صوت مباشر (MP3)",
+                body: cleanDesc ? `${cleanDesc}...` : "حلقة صوتية متاحة للاستماع المباشر داخل التطبيق.",
+                audioUrl: mp3
+              });
+            });
+          }
+        } catch {
+          // تجاهل أي تغذية متعثرة بهدوء
+        }
+      })
+    );
+    if (fetched.length > 0) {
+      livePodcastEpisodes = [...SERMONS_LIBRARY.podcast, ...fetched];
+      if (activeTab === "podcast" && !showOnlyFavs) renderList();
+    }
+  }
 
   const getFavs = () => loadJSON(NEW_KEYS.sermonFavs, []);
   const saveFavs = (arr) => {
@@ -675,15 +774,19 @@ function initSermonsSection() {
 
   function renderList() {
     listContainer.classList.remove("hidden");
+    showsBar.classList.toggle("hidden", showOnlyFavs);
     aiView.classList.add("hidden");
     clipsView.classList.add("hidden");
     listContainer.innerHTML = "";
 
     const favs = getFavs();
-    const items = showOnlyFavs ? favs : (SERMONS_LIBRARY.podcast || []);
+    let items = showOnlyFavs ? favs : livePodcastEpisodes;
+    if (!showOnlyFavs && activeShowFilter !== "all") {
+      items = items.filter((i) => i.showKey === activeShowFilter);
+    }
 
     if (items.length === 0) {
-      listContainer.innerHTML = `<p class="muted-text quran-status">${showOnlyFavs ? "لا توجد حلقات أو مواعظ محفوظة في المفضلة بعد." : "لا يوجد محتوى حالياً."}</p>`;
+      listContainer.innerHTML = `<p class="muted-text quran-status">${showOnlyFavs ? "لا توجد حلقات أو مواعظ محفوظة في المفضلة بعد." : "جاري تحميل الحلقات الصوتية..."}</p>`;
       return;
     }
 
@@ -692,10 +795,10 @@ function initSermonsSection() {
       const card = document.createElement("div");
       card.className = "sermon-card";
 
-      const actionLabel = item.youtubeId
-        ? "▶ مشاهدة / استماع هنا"
-        : item.externalUrl
-          ? "↗ استماع / مشاهدة"
+      const actionLabel = item.audioUrl
+        ? "▶ استماع مباشر هنا"
+        : item.youtubeId
+          ? "▶ مشاهدة / استماع هنا"
           : "🔊 استمع للموعظة";
 
       card.innerHTML = `
@@ -716,19 +819,19 @@ function initSermonsSection() {
       card.querySelector(".sermon-body").textContent = item.body;
 
       card.querySelector(".listen-btn").addEventListener("click", () => {
-        if (item.youtubeId) {
+        if (item.audioUrl) {
+          playPodcastMp3(item);
+        } else if (item.youtubeId) {
           const slot = card.querySelector(".embed-slot");
           if (slot.innerHTML) {
             slot.innerHTML = "";
           } else {
             slot.innerHTML = `
               <div class="yt-embed-wrap">
-                <iframe src="https://www.youtube.com/embed/${item.youtubeId}?autoplay=1" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <iframe src="https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
               </div>
             `;
           }
-        } else if (item.externalUrl) {
-          window.open(item.externalUrl, "_blank", "noopener");
         } else {
           speakArabicText(item.title, item.body);
         }
@@ -739,6 +842,15 @@ function initSermonsSection() {
     });
   }
 
+  document.querySelectorAll("#podcastShowsBar .filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      document.querySelectorAll("#podcastShowsBar .filter-pill").forEach((p) => p.classList.remove("active"));
+      pill.classList.add("active");
+      activeShowFilter = pill.dataset.podShow;
+      renderList();
+    });
+  });
+
   document.querySelectorAll(".sermons-tabs .adhkar-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       showOnlyFavs = false;
@@ -748,10 +860,12 @@ function initSermonsSection() {
 
       if (activeTab === "ai") {
         listContainer.classList.add("hidden");
+        showsBar.classList.add("hidden");
         clipsView.classList.add("hidden");
         aiView.classList.remove("hidden");
       } else if (activeTab === "clips") {
         listContainer.classList.add("hidden");
+        showsBar.classList.add("hidden");
         aiView.classList.add("hidden");
         clipsView.classList.remove("hidden");
       } else {
@@ -759,6 +873,8 @@ function initSermonsSection() {
       }
     });
   });
+
+  loadRssPodcasts();
 
   favFilterBtn.addEventListener("click", () => {
     showOnlyFavs = !showOnlyFavs;

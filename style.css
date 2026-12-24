@@ -2687,6 +2687,52 @@ body.has-audio-bar {
   border: 0;
 }
 
+.podcast-player-box {
+  background: linear-gradient(135deg, rgba(212, 175, 118, 0.14), rgba(13, 20, 38, 0.98));
+  border: 1px solid rgba(212, 175, 118, 0.42);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.podcast-player-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.podcast-player-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pod-player-title {
+  font-size: 0.94rem;
+  color: var(--accent-gold);
+}
+
+.pod-player-show {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.podcast-player-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.podcast-shows-bar {
+  margin-bottom: 12px;
+}
+
 /* تحسين الشاشات الأكبر */
 @media (min-width: 640px) {
   .card {
